@@ -59,6 +59,16 @@ credentials in ignored env files or Vercel environment settings.
 | `PORT`                         | `3000`                       | no     | Listen port. Vercel's Go runtime sets it.                                                                                                         |
 | `OPENAI_BASE_URL`              | OpenAI                       | no     | Tests only: points the SDK at the fake server. Never set it in production.                                                                        |
 | `VERCEL`, `VERCEL_ENV`         | (set by Vercel)              | no     | Either one enables the Vercel Web Analytics script tag.                                                                                           |
+| `RYBBIT_HOST`                  | (none)                       | no     | Browser-reachable origin of the self-hosted Rybbit instance. Use HTTPS for deployments.                                                           |
+| `RYBBIT_SITE_ID`               | (none)                       | no     | Public site ID from the translator site's tracking snippet. Set both Rybbit variables to enable pageviews.                                         |
+
+For local Rybbit on this Mac, replace `your-site-id` with the ID from the dashboard
+and run `RYBBIT_HOST=http://localhost:8317 RYBBIT_SITE_ID=your-site-id go run .`.
+In a deployment, set the host to the Mac's public HTTPS origin.
+The browser posts one pageview to `/api/track` with the hostname, path, page title,
+referring origin, browser language and screen size. Translation text, results, clipboard
+contents and query parameters stay out of the event. The existing Vercel Analytics and
+Langfuse settings are independent.
 
 **No `openai/` prefix.** Model ids are bare: an `openai/` prefix fails the
 model-id pattern and answers with the configuration error.

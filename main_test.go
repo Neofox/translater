@@ -146,6 +146,34 @@ func TestVercelAnalyticsOnlyOnVercel(t *testing.T) {
 	}
 }
 
+func TestRybbitPageConfig(t *testing.T) {
+	for _, tc := range []struct {
+		host, id, endpoint string
+	}{
+		{"http://localhost:8317/", "translator", "http://localhost:8317/api/track"},
+		{"https://analytics.example", "translator", "https://analytics.example/api/track"},
+		{"", "translator", ""},
+		{"http://localhost:8317", " ", ""},
+		{"https://user:secret@analytics.example", "translator", ""},
+	} {
+		env := map[string]string{"RYBBIT_HOST": tc.host, "RYBBIT_SITE_ID": tc.id}
+		mux, err := newMux(func(k string) string { return env[k] })
+		if err != nil {
+			t.Fatal(err)
+		}
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))
+		body := rec.Body.String()
+		if tc.endpoint == "" {
+			if strings.Contains(body, `"rybbit"`) {
+				t.Error("unexpected Rybbit config for disabled analytics")
+			}
+		} else if !strings.Contains(body, `"rybbit":{"endpoint":"`+tc.endpoint+`","siteId":"translator"}`) {
+			t.Errorf("missing Rybbit page config for %s", tc.endpoint)
+		}
+	}
+}
+
 func between(s, start, end string) string {
 	_, after, _ := strings.Cut(s, start)
 	v, _, _ := strings.Cut(after, end)

@@ -276,3 +276,22 @@ if (matchMedia('(pointer: fine)').matches) ta.focus()
 // would have scheduled (auto-swap, count and actions included).
 const navigation = performance.getEntriesByType('navigation')[0]
 if (typedBeforeInit(ta.value, ta.defaultValue, navigation?.type)) composer.changed()
+
+// Rybbit's public ingestion API accepts a browser pageview without a key.
+// Only send page metadata; the editor, results and URL parameters are private.
+async function reportPageview({ endpoint, siteId }) {
+  if (window.__RYBBIT_OPTOUT__ || localStorage.getItem('disable-rybbit') !== null) return
+  await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
+    keepalive: true,
+    body: JSON.stringify({
+      site_id: siteId, type: 'pageview', hostname: location.hostname, pathname: '/',
+      page_title: document.title, referrer: document.referrer ? new URL(document.referrer).origin : '',
+      language: navigator.language, screenWidth: screen.width, screenHeight: screen.height,
+    }),
+  })
+}
+if (data.rybbit) reportPageview(data.rybbit).catch(() => {})

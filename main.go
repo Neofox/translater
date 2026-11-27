@@ -56,7 +56,8 @@ func newMux(getenv func(string) string) (*http.ServeMux, error) {
 	// Vercel sets VERCEL/VERCEL_ENV in its runtime; only there does
 	// /_vercel/insights/script.js exist.
 	onVercel := getenv("VERCEL") != "" || getenv("VERCEL_ENV") != ""
-	pages := web.NewPages(c, static, web.WithVercelAnalytics(onVercel))
+	pages := web.NewPages(c, static, web.WithVercelAnalytics(onVercel),
+		web.WithRybbit(getenv("RYBBIT_HOST"), getenv("RYBBIT_SITE_ID")))
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", pages.HandlePage)

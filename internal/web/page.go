@@ -8,6 +8,7 @@ import (
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 
@@ -52,6 +53,19 @@ type PagesOption func(*Pages)
 
 // WithVercelAnalytics renders the Vercel Web Analytics script tag.
 func WithVercelAnalytics(on bool) PagesOption { return func(p *Pages) { p.vercelAnalytics = on } }
+
+// WithRybbit includes the public pageview endpoint and site ID in the page.
+func WithRybbit(host, siteID string) PagesOption {
+	return func(p *Pages) {
+		u, err := url.Parse(strings.TrimSpace(host))
+		id := strings.TrimSpace(siteID)
+		if err != nil || id == "" || (u.Scheme != "https" && u.Scheme != "http") ||
+			u.Hostname() == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" {
+			return
+		}
+		p.data["rybbit"] = map[string]string{"endpoint": u.JoinPath("api/track").String(), "siteId": id}
+	}
+}
 
 // NewPages prepares the request-independent client data.
 func NewPages(c *contract.Contract, static *Static, opts ...PagesOption) *Pages {
