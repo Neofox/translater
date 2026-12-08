@@ -21,7 +21,7 @@ var ErrConfiguration = errors.New("invalid speech configuration")
 var errInput = errors.New("invalid speech input")
 
 const (
-	defaultModel = "gpt-4o-mini-tts"
+	defaultModel = "gpt-realtime-2.1-mini"
 	defaultVoice = "marin"
 	// MaxChars is the input limit in UTF-16 code units (JS length).
 	MaxChars      = 4000
@@ -44,7 +44,7 @@ type Config struct {
 }
 
 // LoadConfig reads SPEECH_MODEL (one exact OpenAI model id, default
-// gpt-4o-mini-tts) and SPEECH_VOICE (any voice id, default marin). Unset
+// gpt-realtime-2.1-mini) and SPEECH_VOICE (any voice id, default marin). Unset
 // variables take the default; values are trimmed, and a set value that trims
 // to nothing is invalid. Errors name the variable only.
 func LoadConfig(getenv func(string) string) (Config, error) {

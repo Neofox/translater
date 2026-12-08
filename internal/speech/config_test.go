@@ -53,7 +53,7 @@ func TestInputValidation(t *testing.T) {
 
 func TestConfigDefaultsAndOverrides(t *testing.T) {
 	c, err := speech.LoadConfig(env(nil))
-	if err != nil || c != (speech.Config{Model: "gpt-4o-mini-tts", Voice: "marin"}) {
+	if err != nil || c != (speech.Config{Model: "gpt-realtime-2.1-mini", Voice: "marin"}) {
 		t.Fatalf("defaults = %+v, %v", c, err)
 	}
 	c, err = speech.LoadConfig(env(map[string]string{"SPEECH_MODEL": " tts-1-hd ", "SPEECH_VOICE": " coral "}))

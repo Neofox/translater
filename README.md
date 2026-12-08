@@ -49,7 +49,7 @@ credentials in ignored env files or Vercel environment settings.
 | `TRANSLATE_MODEL`              | `gpt-6.1-terra`              | no     | One exact OpenAI model id (`^[a-z0-9][a-z0-9._-]*$`, case-insensitive). No fallback model. The default comes from `shared/translation/meta.json`. |
 | `TRANSLATE_REASONING`          | `none`                       | no     | `none`, `low` or `medium`.                                                                                                                        |
 | `TRANSLATE_SERVICE_TIER`       | `fast`                       | no     | `default` or `fast` (OpenAI priority processing, 2× price; OpenAI silently serves Standard when Fast is unavailable).                             |
-| `SPEECH_MODEL`                 | `gpt-4o-mini-tts`            | no     | One exact OpenAI speech model id (same pattern). It must return mono PCM16 WAV at 8–48 kHz.                                                       |
+| `SPEECH_MODEL`                 | `gpt-realtime-2.1-mini`       | no     | One exact OpenAI model ID. Realtime models use a one-shot Realtime session; legacy Speech models are temporary rollback only.                                                       |
 | `SPEECH_VOICE`                 | `marin`                      | no     | Any voice id: trimmed, nonempty, at most 200 characters, no control characters.                                                                   |
 | `LANGFUSE_PUBLIC_KEY`          | (none)                       | yes    | Langfuse tracing is on only when both keys are set. Traces are content-free generations; cache hits and speech are never traced.                  |
 | `LANGFUSE_SECRET_KEY`          | (none)                       | yes    | See above.                                                                                                                                        |
@@ -61,6 +61,13 @@ credentials in ignored env files or Vercel environment settings.
 | `VERCEL`, `VERCEL_ENV`         | (set by Vercel)              | no     | Either one enables the Vercel Web Analytics script tag.                                                                                           |
 | `RYBBIT_HOST`                  | (none)                       | no     | Browser-reachable origin of the self-hosted Rybbit instance. Use HTTPS for deployments.                                                           |
 | `RYBBIT_SITE_ID`               | (none)                       | no     | Public site ID from the translator site's tracking snippet. Set both Rybbit variables to enable pageviews.                                         |
+
+**Pronunciation rollout:** Keep the existing server-side OpenAI key. Clear any legacy `SPEECH_MODEL`
+override or set it to `gpt-realtime-2.1-mini` before redeploying. The old Speech models
+shut down January 6, 2027. The browser still receives mono PCM16, now fixed at 24 kHz
+on Realtime. Before promoting a preview, check that a short Korean and English phrase
+play verbatim, and that a second tap cancels stale audio. Use non-sensitive test text;
+a real Listen tap is billed.
 
 For local Rybbit on this Mac, replace `your-site-id` with the ID from the dashboard
 and run `RYBBIT_HOST=http://localhost:8317 RYBBIT_SITE_ID=your-site-id go run .`.
