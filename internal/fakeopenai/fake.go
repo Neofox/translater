@@ -1,6 +1,6 @@
 // Package fakeopenai is a fake OpenAI Responses API server for tests: it
 // replays canned fixtures as a streamed `POST /v1/responses` and answers
-// `POST /v1/audio/speech` with a deterministic WAV (speech.go), so browser
+// Realtime and legacy Speech with deterministic PCM, so browser
 // and unit tests never make paid calls.
 //
 // Hand-written because no maintained library fakes the Responses streaming
@@ -135,6 +135,7 @@ func Handler(fixturesDir string) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /v1/responses", s.responses)
 	mux.HandleFunc("POST /v1/audio/speech", s.speech)
+	mux.HandleFunc("GET /v1/realtime", s.realtimeSpeech)
 	mux.HandleFunc("GET /_stats", s.stats)
 	mux.HandleFunc("POST /_reset", s.reset)
 	return mux
