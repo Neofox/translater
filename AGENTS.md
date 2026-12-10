@@ -4,7 +4,7 @@
 
 A streaming EN↔KO-first translator and language-learning tool, written in Go and deployed to Vercel. The server is `net/http` with templ templates; the page is server-rendered HTML driven by htmx 4 and its `hx-sse` extension plus a set of plain ES modules (no framework, no bundler). Tailwind v4 compiles the stylesheet. The server calls the OpenAI Responses API through the official Go SDK (`openai-go`) with strict structured output, and parses the streamed JSON itself.
 
-`TRANSLATE_MODEL` is one exact, deployment-controlled OpenAI model id (default `gpt-6.1-terra` on the Fast tier with reasoning `none`, chosen for time-to-main-translation first and explanation quality second). There is no fallback model. A legacy `openai/` prefix is rejected as a configuration error, not stripped.
+`TRANSLATE_MODEL` is one exact, deployment-controlled OpenAI model id (default `gpt-6-luna` on the Fast tier with reasoning `none`, chosen for low translation cost and fast Copy readiness). There is no fallback model. A legacy `openai/` prefix is rejected as a configuration error, not stripped.
 
 ## Layout of the repository
 

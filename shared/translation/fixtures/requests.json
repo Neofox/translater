@@ -14,12 +14,12 @@
       "analyticsTrigger": "debounce"
     },
     "config": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "reasoning": "none",
       "serviceTier": "fast"
     },
     "body": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "input": [
         {
           "role": "developer",
@@ -292,12 +292,12 @@
       "analyticsTrigger": "debounce"
     },
     "config": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "reasoning": "none",
       "serviceTier": "fast"
     },
     "body": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "input": [
         {
           "role": "developer",
@@ -579,12 +579,12 @@
       "analyticsTrigger": "debounce"
     },
     "config": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "reasoning": "none",
       "serviceTier": "fast"
     },
     "body": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "input": [
         {
           "role": "developer",
@@ -857,12 +857,12 @@
       "analyticsTrigger": "debounce"
     },
     "config": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "reasoning": "none",
       "serviceTier": "fast"
     },
     "body": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "input": [
         {
           "role": "developer",
@@ -1144,12 +1144,12 @@
       "analyticsTrigger": "debounce"
     },
     "config": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "reasoning": "none",
       "serviceTier": "fast"
     },
     "body": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "input": [
         {
           "role": "developer",
@@ -1422,12 +1422,12 @@
       "analyticsTrigger": "debounce"
     },
     "config": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "reasoning": "none",
       "serviceTier": "fast"
     },
     "body": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "input": [
         {
           "role": "developer",
@@ -1709,12 +1709,12 @@
       "analyticsTrigger": "debounce"
     },
     "config": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "reasoning": "none",
       "serviceTier": "fast"
     },
     "body": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "input": [
         {
           "role": "developer",
@@ -1996,12 +1996,12 @@
       "analyticsTrigger": "debounce"
     },
     "config": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "reasoning": "none",
       "serviceTier": "fast"
     },
     "body": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "input": [
         {
           "role": "developer",
@@ -2283,12 +2283,12 @@
       "analyticsTrigger": "debounce"
     },
     "config": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "reasoning": "none",
       "serviceTier": "fast"
     },
     "body": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "input": [
         {
           "role": "developer",
@@ -2570,12 +2570,12 @@
       "analyticsTrigger": "debounce"
     },
     "config": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "reasoning": "none",
       "serviceTier": "fast"
     },
     "body": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "input": [
         {
           "role": "developer",
@@ -2848,12 +2848,12 @@
       "analyticsTrigger": "debounce"
     },
     "config": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "reasoning": "none",
       "serviceTier": "fast"
     },
     "body": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "input": [
         {
           "role": "developer",
@@ -3126,12 +3126,12 @@
       "analyticsTrigger": "debounce"
     },
     "config": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "reasoning": "none",
       "serviceTier": "fast"
     },
     "body": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "input": [
         {
           "role": "developer",
@@ -3404,12 +3404,12 @@
       "analyticsTrigger": "debounce"
     },
     "config": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "reasoning": "none",
       "serviceTier": "fast"
     },
     "body": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "input": [
         {
           "role": "developer",
@@ -3682,12 +3682,12 @@
       "analyticsTrigger": "debounce"
     },
     "config": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "reasoning": "none",
       "serviceTier": "fast"
     },
     "body": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "input": [
         {
           "role": "developer",
@@ -3960,12 +3960,12 @@
       "analyticsTrigger": "debounce"
     },
     "config": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "reasoning": "none",
       "serviceTier": "fast"
     },
     "body": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "input": [
         {
           "role": "developer",
@@ -4238,12 +4238,12 @@
       "analyticsTrigger": "debounce"
     },
     "config": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "reasoning": "none",
       "serviceTier": "fast"
     },
     "body": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "input": [
         {
           "role": "developer",
@@ -4525,12 +4525,12 @@
       "analyticsTrigger": "debounce"
     },
     "config": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "reasoning": "none",
       "serviceTier": "fast"
     },
     "body": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "input": [
         {
           "role": "developer",
@@ -4812,12 +4812,12 @@
       "analyticsTrigger": "debounce"
     },
     "config": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "reasoning": "none",
       "serviceTier": "fast"
     },
     "body": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "input": [
         {
           "role": "developer",
@@ -5090,12 +5090,12 @@
       "analyticsTrigger": "debounce"
     },
     "config": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "reasoning": "none",
       "serviceTier": "fast"
     },
     "body": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "input": [
         {
           "role": "developer",
@@ -5368,12 +5368,12 @@
       "analyticsTrigger": "debounce"
     },
     "config": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "reasoning": "none",
       "serviceTier": "fast"
     },
     "body": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "input": [
         {
           "role": "developer",
@@ -5655,12 +5655,12 @@
       "analyticsTrigger": "debounce"
     },
     "config": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "reasoning": "none",
       "serviceTier": "fast"
     },
     "body": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "input": [
         {
           "role": "developer",
@@ -5933,12 +5933,12 @@
       "analyticsTrigger": "debounce"
     },
     "config": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "reasoning": "none",
       "serviceTier": "fast"
     },
     "body": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "input": [
         {
           "role": "developer",
@@ -6220,12 +6220,12 @@
       "analyticsTrigger": "debounce"
     },
     "config": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "reasoning": "none",
       "serviceTier": "fast"
     },
     "body": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "input": [
         {
           "role": "developer",
@@ -6507,12 +6507,12 @@
       "analyticsTrigger": "debounce"
     },
     "config": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "reasoning": "none",
       "serviceTier": "fast"
     },
     "body": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "input": [
         {
           "role": "developer",
@@ -6785,12 +6785,12 @@
       "analyticsTrigger": "debounce"
     },
     "config": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "reasoning": "none",
       "serviceTier": "fast"
     },
     "body": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "input": [
         {
           "role": "developer",
@@ -7063,12 +7063,12 @@
       "analyticsTrigger": "debounce"
     },
     "config": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "reasoning": "none",
       "serviceTier": "fast"
     },
     "body": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "input": [
         {
           "role": "developer",
@@ -7352,12 +7352,12 @@
       "analyticsTrigger": "debounce"
     },
     "config": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "reasoning": "none",
       "serviceTier": "fast"
     },
     "body": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "input": [
         {
           "role": "developer",
@@ -7634,12 +7634,12 @@
       "analyticsTrigger": "debounce"
     },
     "config": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "reasoning": "none",
       "serviceTier": "fast"
     },
     "body": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "input": [
         {
           "role": "developer",
@@ -7914,12 +7914,12 @@
       "analyticsTrigger": "debounce"
     },
     "config": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "reasoning": "none",
       "serviceTier": "fast"
     },
     "body": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "input": [
         {
           "role": "developer",
@@ -8203,12 +8203,12 @@
       "analyticsTrigger": "debounce"
     },
     "config": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "reasoning": "none",
       "serviceTier": "fast"
     },
     "body": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "input": [
         {
           "role": "developer",
@@ -8481,12 +8481,12 @@
       "analyticsTrigger": "debounce"
     },
     "config": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "reasoning": "none",
       "serviceTier": "fast"
     },
     "body": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "input": [
         {
           "role": "developer",
@@ -8768,12 +8768,12 @@
       "analyticsTrigger": "debounce"
     },
     "config": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "reasoning": "none",
       "serviceTier": "fast"
     },
     "body": {
-      "model": "gpt-6.1-terra",
+      "model": "gpt-6-luna",
       "input": [
         {
           "role": "developer",

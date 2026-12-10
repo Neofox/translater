@@ -31,7 +31,7 @@ type fixtureCase struct {
 	config  config.Translate
 }
 
-var defaultConfig = config.Translate{Model: "gpt-6.1-terra", Reasoning: "none", ServiceTier: "fast"}
+var defaultConfig = config.Translate{Model: "gpt-6-luna", Reasoning: "none", ServiceTier: "fast"}
 
 // sentence and word fill the defaults every case shares (casual, English
 // UI); set overrides them.

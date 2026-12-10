@@ -12,11 +12,11 @@ func TestDefaults(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := Translate{Model: "gpt-6.1-terra", Reasoning: "none", ServiceTier: "fast"}
+	want := Translate{Model: "gpt-6-luna", Reasoning: "none", ServiceTier: "fast"}
 	if got != want {
 		t.Fatalf("got %+v want %+v", got, want)
 	}
-	if got.Label() != "gpt-6.1-terra:none:fast" {
+	if got.Label() != "gpt-6-luna:none:fast" {
 		t.Fatalf("label %q", got.Label())
 	}
 }

@@ -8,9 +8,9 @@ prompts:
 
 providers:
   - id: file://translationProvider.ts
-    label: gpt-6.1-terra reasoning=none fast
+    label: gpt-6-luna reasoning=none fast
     config:
-      model: gpt-6.1-terra
+      model: gpt-6-luna
       reasoning: none
       serviceTier: fast
 
