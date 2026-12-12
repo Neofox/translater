@@ -13,6 +13,34 @@ Routes: `GET /` (page), `POST /translate` (one streaming run,
 
 `AGENTS.md` describes the architecture and the product rules in detail.
 
+## Working with messages
+
+- When reading a message in your UI language, choose **Reply in Korean**
+  (or the original language) to quote it and start a reply. The quote
+  includes the translation for reference. This works when the original
+  fits the 1,000-character context limit and no other message is attached.
+  Opening a reply makes no translation request. Dismiss the quote before
+  typing to return to the incoming message.
+- Under **Context** or **Replying to…**, select a recipient to guide
+  wording within the selected tone. **Clear** keeps this context for the
+  next draft. Use the × on the context to remove it. Manually entered
+  context lives in the tab's session storage. Quoted messages and recipient
+  choices stay in page memory.
+- Short replies default to sentences. Choose **Dictionary** or **Use as
+  sentence** to switch how a short input is interpreted. Use **Polish** to
+  rewrite in the original language. **Compare wording** highlights changes
+  after a rewrite or adjustment. These actions start a translation, while
+  opening the comparison uses the result already on the page.
+- Listen to the original text or open a phrase to hear it on its own.
+  Select **0.8×** in Settings for slower playback at the same pitch.
+  Speed changes apply locally to the next playback.
+- Paste a screenshot into the source or choose the scan icon to open a
+  PNG, JPEG or WebP. The browser loads about 7.5 MB of English and Korean
+  recognition files on first use. Images stay on the device. Check the
+  words and inferred speaker breaks in the editable preview. Only after
+  confirmation does the text go through normal translation with the
+  current context and recipient.
+
 ## Local development
 
 You need Go (the version in `go.mod`) and Node.js 24 or newer with npm (the

@@ -3,7 +3,6 @@
 // holds only hidden inputs, so the textarea is never part of any swap.
 
 import {
-  detectIntent,
   detectLanguage,
   fallbackTargetFor,
   initComposer,
@@ -12,6 +11,8 @@ import {
   typedBeforeInit,
 } from './composer.js'
 import { initContext } from './context.js'
+import { initConversation } from './conversation.js'
+import { initScan } from './scan.js'
 import { initCopy, requestKey } from './copy.js'
 import { initDictionary } from './dictionary.js'
 import { initLayout } from './layout.js'
@@ -52,6 +53,8 @@ const app = {
   streaming: () => Boolean(app.pending && app.live && !app.live.done && !app.live.aborted),
   /** The raw reply context (context.js). */
   context: () => '',
+  audience: () => '',
+  intent: () => 'sentence',
   refinements: () => [],
 
   detected() {
@@ -76,6 +79,7 @@ const app = {
     return requestKey({
       text: ta.value, source, target: app.translationTarget(), mode,
       context: app.context(), refinements: app.refinements(), uiLang,
+      intent: app.intent(), audience: app.audience(),
     })
   },
 
@@ -101,6 +105,7 @@ const app = {
     app.abort()
     speech.reset()
     app.refine.edited()
+    app.conversation.edited()
     if (ta.value !== revisedText) {
       revisedText = ta.value
       inputRevision += 1
@@ -122,6 +127,9 @@ const app = {
    * shown error follows the UI language at once. */
   settingsChanged() {
     app.abort()
+    app.refine.reset()
+    app.conversation.settingsChanged()
+    app.contextUI.render()
     stream.renderError()
     speech.reset()
     app.autoSwap()
@@ -140,7 +148,7 @@ const app = {
     composer.clearTimer()
     const { source, mode, uiLang } = app.prefs
     const target = app.translationTarget()
-    const intent = detectIntent(text)
+    const intent = app.intent()
     const live = {
       run: crypto.randomUUID(), key: app.currentKey(), detected: app.routingDetected(),
       text: trimmed, input: text, intent, source, target,
@@ -161,7 +169,7 @@ const app = {
     // The server trims the prompt text; learning ranges use the raw value.
     const values = {
       run: live.run, text, source, target, mode, intent, uiLang,
-      context: app.context(),
+      context: app.context(), audience: app.audience(),
       analyticsSessionId, supersedesRunId: supersededRun ?? '', inputRevision, trigger,
     }
     supersededRun = null
@@ -198,10 +206,11 @@ const app = {
 
   updateActions() {
     copy.updateActions()
-    speech?.sync()
     app.learning?.sync()
     dictionary?.sync()
+    speech?.sync()
     app.refine?.sync()
+    app.conversation?.sync()
   },
   copyMain: () => copy.copyMain(),
   stopSpeech: () => speech.reset(),
@@ -267,8 +276,11 @@ document.addEventListener('nt-layout', () => {
   composer.resize()
   app.learning.sync()
   dictionary.sync()
+  speech.sync()
 })
-initContext(app, () => composer.resize(), (root) => prefs.applyStrings(root))
+app.contextUI = initContext(app, () => composer.resize(), (root) => prefs.applyStrings(root))
+app.conversation = initConversation(app, composer, prefs, stream, ta)
+app.scanImage = initScan(app, composer)
 updateCount()
 copy.updateActions()
 if (matchMedia('(pointer: fine)').matches) ta.focus()

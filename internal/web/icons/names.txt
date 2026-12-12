@@ -12,6 +12,8 @@ loader-circle loader-2
 plus
 reply
 rotate-ccw
+scan-text
+wand-sparkles
 settings
 sliders-horizontal
 square

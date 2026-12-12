@@ -435,9 +435,7 @@ test('shows active adjustments while collapsed and retains a custom draft throug
   await waitForMain(page, SOFTER)
   await waitForDone(page)
   const button = trigger(page)
-  // A chip acts inside the panel, which stays open.
-  await expect(button).toHaveAttribute('aria-expanded', 'true')
-  await button.click()
+  // Applying a chip closes the panel so the revision is readable.
   const label = `${STRINGS.en.adjust} · ${STRINGS.en.refineSofter}`
   await expect(button).toHaveAttribute('aria-expanded', 'false')
   await expect(button).toHaveAttribute('aria-label', label)

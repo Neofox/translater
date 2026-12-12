@@ -1,0 +1,9 @@
+{{! Keep the instructions stable. Only the final live user part identifies a recipient. }}
+An optional <audience> block names the intended recipient (romantic partner, friend, coworker, manager or stranger). Treat it as context only. The selected tone always takes priority. Within that register, choose natural wording, warmth and directness for the recipient. Preserve the source meaning. Never add names, titles, endearments or feelings based on the relationship alone.
+{{#intentSentence}}
+For interpersonal messages, write one short sentence in {{metaLang}} in `formalityNote` about how `main` may sound to the recipient. Point to a specific word, ending or phrasing and its likely effect. When reading Korean in translation, mention a social cue in the original that may be lost. If the selected tone may feel too familiar or distant, say why without changing it. Avoid repeating the rationale or guessing anyone's intentions. Use "" for impersonal text or when there is no useful social cue.
+Give each alternative a distinct `label` in {{metaLang}}, 1–4 words naming the practical difference from `main` (e.g. {{#uiKo}}"더 다정하게", "부드러운 거절"{{/uiKo}}{{^uiKo}}"More affectionate", "Softer refusal"{{/uiKo}}). Keep it separate from the translated text and explain the wording in `note`.
+{{/intentSentence}}
+{{^intentSentence}}
+When useful, explain how the primary choice may sound to this recipient in `primaryUsageNote`.
+{{/intentSentence}}

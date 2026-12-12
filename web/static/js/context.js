@@ -1,70 +1,118 @@
-// Reply context: the "Replying to…" field and its toggle, with a tab-scoped
-// value in sessionStorage ('nt.context', stored as JSON).
-//
-// Hand-written: one textarea, its toggle and sessionStorage. Handlers are
-// delegated on document, keyed on data-testid. The field comes from
-// template#context-field: it is in the composer only while open (base.css
-// selects on its presence); the same node keeps the draft.
-
+// Manually entered reply context is tab-scoped. Quoting a translation
+// and choosing a recipient are page-local and never written to storage.
 const KEY = 'nt.context'
 const $ = (selector) => document.querySelector(selector)
-const id = (event, testid) => event.target.closest?.(`[data-testid="${testid}"]`)
+const id = (event, testid) =>
+  event.target.closest?.(`[data-testid="${testid}"]`)
 
-/** Wire the context field. `resized()` re-sizes the source editor when the
- * field opens or closes; `relabel(root)` applies the current UI strings to
- * the detached field before it is inserted. Sets app.context to the raw
- * field value. */
 export function initContext(app, resized, relabel) {
   const box = $('#context-field').content.firstElementChild.cloneNode(true)
-  const [field, clear] = box.querySelectorAll('[data-testid]')
+  const field = box.querySelector('textarea')
+  const clear = box.querySelector('[data-testid="context-clear"]')
+  const recipient = box.querySelector('select')
+  const gloss = box.querySelector('.reply-gloss')
   const toggle = $('[data-testid="context-toggle"]')
+  const dismiss = $('[data-testid="context-dismiss"]')
+  const preview = $('[data-testid="context-preview"]')
+  const source = $('[data-testid="input-textarea"]')
   const tones = [toggle.className, toggle.dataset.activeClass]
+  let quoted = false
 
-  const open = (on) => {
+  function render() {
+    const active = Boolean(field.value.trim() || recipient.value)
+    const summary = [
+      recipient.value && app.t(recipient.value),
+      field.value.trim(),
+    ]
+      .filter(Boolean)
+      .join(' · ')
+    clear.hidden = !field.value && !recipient.value
+    toggle.className = tones[+active]
+    toggle.toggleAttribute('data-active', active)
+    preview.hidden = dismiss.hidden = !active || box.isConnected
+    preview.textContent = summary
+    const label = active
+      ? app.t('contextLabel') + ' · ' + summary
+      : app.t('contextToggle')
+    toggle.title = label
+    toggle.setAttribute('aria-label', label)
+    source.placeholder = app.t(quoted ? 'replyPlaceholder' : 'placeholder')
+  }
+
+  function open(on) {
     if (on === box.isConnected) return
     if (on) {
       relabel(box)
       $('.composer-field').prepend(box)
     } else box.remove()
     toggle.setAttribute('aria-expanded', on)
+    render()
     resized()
   }
-  // A non-blank context opens the field and tints the toggle.
-  const sync = () => {
-    const blank = !field.value.trim()
-    clear.hidden = !field.value
-    toggle.className = tones[+!blank]
-    if (!blank) open(true)
-  }
-  const edited = () => {
-    try {
-      sessionStorage.setItem(KEY, JSON.stringify(field.value))
-    } catch {
-      /* Storage may be unavailable; keep the context in the page. */
+
+  function edited() {
+    gloss.hidden = true
+    gloss.textContent = ''
+    if (!quoted) {
+      try {
+        sessionStorage.setItem(KEY, JSON.stringify(field.value))
+      } catch {
+        // Storage may be unavailable. Keep the draft in the field.
+      }
     }
-    sync()
+    if (!field.value.trim()) quoted = false
     app.settingsChanged()
   }
 
   app.context = () => field.value
+  app.audience = () => recipient.value
   try {
-    field.value = JSON.parse(sessionStorage.getItem(KEY)) ?? ''
+    const saved = JSON.parse(sessionStorage.getItem(KEY))
+    if (typeof saved === 'string') field.value = saved
   } catch {
-    /* Unreadable storage: start empty. */
+    // Unreadable storage. Start empty.
   }
-  sync()
+  if (field.value.trim()) open(true)
+  render()
+  recipient.addEventListener('change', () => app.settingsChanged())
+  field.addEventListener('input', edited)
 
   document.addEventListener('click', (event) => {
     if (id(event, 'context-toggle')) open(!box.isConnected)
-    else if (id(event, 'context-clear')) {
+    else if (id(event, 'context-clear') || id(event, 'context-dismiss')) {
+      const canReturn = quoted && !source.value.trim()
+      recipient.value = ''
       field.value = ''
+      if (quoted) open(false)
       edited()
+      if (canReturn) app.conversation.returnToMessage()
+      if (!box.isConnected) source.focus({ preventScroll: true })
     }
   })
-  document.addEventListener('input', (event) => event.target === field && edited())
-  // The keyboard leaves no room for both fields: focusing the source closes
-  // the context.
-  document.addEventListener('focusin', (event) => {
-    if (id(event, 'input-textarea') && $('[data-keyboard]')) open(false)
+  // Keyboard opening can follow focus by several viewport updates.
+  let keyboard = Boolean($('[data-keyboard]'))
+  source.addEventListener('focus', () => {
+    if (keyboard) open(false)
   })
+  document.addEventListener('nt-layout', () => {
+    const visible = Boolean($('[data-keyboard]'))
+    if (visible && !keyboard && document.activeElement === source) open(false)
+    keyboard = visible
+  })
+  return {
+    render,
+    maxLength: field.maxLength,
+    setAudience(value) {
+      recipient.value = value
+      render()
+    },
+    quote(text, translation) {
+      quoted = true
+      field.value = text
+      gloss.textContent = translation
+      gloss.hidden = false
+      open(true)
+      render()
+    },
+  }
 }

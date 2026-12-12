@@ -96,6 +96,7 @@
     "rationale": "A polite workplace message rendered in natural, friendly English.",
     "alternatives": [
       {
+        "label": "Shorter invitation",
         "text": "I'm sharing a link to the floor plan feature.\nGive it a try and let me know what you think of the UX.",
         "note": "Shorter and more casual."
       }

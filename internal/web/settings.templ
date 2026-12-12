@@ -41,5 +41,6 @@ templ settingsPopover(v View) {
 				<button type="button" aria-pressed={ boolString(v.Prefs.UILang == l.Code) } class={ uiLangClass(v.Prefs.UILang == l.Code) }>{ l.Label }</button>
 			}
 		</div>
+		@speedSetting(v)
 	</div>
 }

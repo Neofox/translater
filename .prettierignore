@@ -3,6 +3,7 @@ package-lock.json
 
 # Pinned generated font-face declarations
 web/static/css/pretendard.css
+web/static/ocr/tesseract-core-lstm.js
 
 # Shared translation contract (byte-exact data, golden request bodies):
 # never reformat

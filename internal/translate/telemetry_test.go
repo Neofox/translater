@@ -111,6 +111,7 @@ func TestNoContentInSpans(t *testing.T) {
 	evs := parseSSE(t, e.run(t, form("How are you doing today? "+canary,
 		"run", "22222222-2222-4222-8222-222222222222",
 		"context", "Replying to "+canary,
+		"audience", "coworker",
 		"refinements", "custom "+canary,
 		"previousMain", "previous "+canary,
 		"analyticsSessionId", "11111111-1111-4111-8111-111111111111",
@@ -128,7 +129,7 @@ func TestNoContentInSpans(t *testing.T) {
 	var leaves []string
 	stringLeaves(loadFixture(t, "default.json").Result, &leaves)
 	for _, body := range bodies {
-		if bytes.Contains(body, []byte(canary)) {
+		if bytes.Contains(body, []byte(canary)) || bytes.Contains(body, []byte("coworker")) {
 			t.Error("export carries user content")
 		}
 		for _, s := range leaves {

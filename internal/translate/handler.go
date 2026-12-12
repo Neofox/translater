@@ -274,6 +274,7 @@ func (s *Server) parse(w http.ResponseWriter, r *http.Request) (string, prompt.T
 		Mode:         form.Get("mode"),
 		Intent:       form.Get("intent"),
 		UILang:       form.Get("uiLang"),
+		Audience:     form.Get("audience"),
 		Context:      form.Get("context"),
 		PreviousMain: form.Get("previousMain"),
 		Refinements:  refinements,

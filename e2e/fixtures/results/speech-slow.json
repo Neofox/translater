@@ -11,10 +11,12 @@
     "rationale": "The fake speech upstream waits 3 s before answering for any text containing [fx:speech-slow].",
     "alternatives": [
       {
+        "label": "More familiar",
         "text": "안녕 [fx:speech-slow]",
         "note": "The fake speech upstream waits 3 s before answering for this alternative too."
       },
       {
+        "label": "More formal",
         "text": "안녕하십니까 [fx:speech-slow]",
         "note": "The fake speech upstream waits 3 s before answering for this alternative too."
       }

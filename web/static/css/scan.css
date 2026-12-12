@@ -1,0 +1,63 @@
+#scan-dialog {
+  --scan-room: calc(
+    var(--scan-height, 100dvh) - 24px - var(--safe-area-top) -
+      var(--safe-area-bottom)
+  );
+  position: fixed;
+  inset: var(--scan-top, 0px) var(--safe-area-right) auto var(--safe-area-left);
+  margin: calc(var(--safe-area-top) + 12px) auto 0;
+  top: calc(var(--scan-top, 0px) + var(--scan-room) / 2);
+  transform: translateY(-50%);
+  width: min(
+    32rem,
+    100vw - 24px - var(--safe-area-left) - var(--safe-area-right)
+  );
+  max-height: var(--scan-room);
+  padding: 20px;
+  color: var(--color-ink);
+  background: var(--color-panel);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 16px;
+  box-shadow: 0 20px 80px rgb(0 0 0 / 30%);
+  overscroll-behavior: contain;
+}
+#scan-dialog::backdrop {
+  background: rgb(0 0 0 / 58%);
+}
+#scan-title {
+  font-size: 18px;
+  font-weight: 600;
+}
+#scan-dialog p {
+  margin-block: 8px 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-ink-soft);
+}
+#scan-dialog textarea {
+  width: 100%;
+  max-height: max(76px, var(--scan-room) - 236px);
+  padding: 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 8px;
+  resize: none;
+  background: var(--color-bg);
+  font-size: 16px;
+  line-height: 1.5;
+}
+#scan-dialog textarea:focus {
+  border-color: var(--color-accent);
+}
+#scan-dialog .scan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+#scan-dialog button:disabled {
+  opacity: 0.5;
+}
+#scan-dialog [data-testid='scan-confirm'] {
+  background: var(--color-action);
+  color: white;
+}

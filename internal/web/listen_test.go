@@ -17,7 +17,7 @@ func TestListenButtonMarkup(t *testing.T) {
 	const neutral = "ui-pill inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-md border transition text-ink border-border bg-panel hover:border-accent/60 "
 	main := find(find(renderPage(t), byTestID("output-toolbar")), byTestID("listen-button"))
 	var b bytes.Buffer
-	if err := AlternativeRow(0, false, "안녕", "", nil, "Copy", "Listen").Render(context.Background(), &b); err != nil {
+	if err := AlternativeRow(0, false, "More familiar", "안녕", "", nil, "Copy", "Listen").Render(context.Background(), &b); err != nil {
 		t.Fatal(err)
 	}
 	row, err := html.Parse(&b)

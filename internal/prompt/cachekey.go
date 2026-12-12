@@ -25,7 +25,7 @@ func CacheKey(in TranslateInput, cacheVersion, configLabel string) string {
 	}
 	b, err := json.Marshal([]any{
 		cacheVersion, configLabel, in.Intent, in.Mode, in.Source, in.Target, in.UILang,
-		JSTrim(in.Text), JSTrim(in.Context), refinements, previousMain,
+		JSTrim(in.Text), in.Audience, JSTrim(in.Context), refinements, previousMain,
 	}, jsontext.AllowInvalidUTF8(true))
 	if err != nil { // strings always marshal once invalid UTF-8 is allowed
 		panic(err)

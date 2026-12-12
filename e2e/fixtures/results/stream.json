@@ -44,6 +44,7 @@
     "rationale": "A relaxed 해요체 invitation; 한잔하다 is the usual way to suggest a coffee or a drink together.",
     "alternatives": [
       {
+        "label": "Softer invitation",
         "text": "요즘 바빴는데, 주말에 커피 한잔할래요?",
         "note": "Turns the suggestion into a softer question with -ㄹ래요."
       }

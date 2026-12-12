@@ -10,12 +10,14 @@ hashed, minified files `internal/web/static.go` serves. Tests:
 | `app.js`      | State, routing (auto target), runs of `#translate-form`                                 |
 | `composer.js` | Debounce/IME/paste/blur/shortcut scheduling, `detectIntent`, `detectLanguage`, `resolveTarget`, warm-up, editor auto-grow (`resize`) |
 | `layout.js`   | `decideLayout` (pane arrangement and keyboard state), `data-layout`/flags, `--app-height`/`--app-top`/`--workspace-height`, `.output-panel` order, `nt-layout` |
-| `context.js`  | Reply context toggle and field (`template#context-field`), `nt.context` sessionStorage, run `context` |
+| `context.js`  | Reply context, collapsed preview and recipient. Only manually entered context goes in `nt.context` sessionStorage |
+| `conversation.js` | Reply and local cancellation, short-input intent override, Polish and grapheme-aware comparison |
+| `scan.js` | Screenshot selection, local OCR worker in `../ocr/read.js`, chat line ordering and text review |
 | `stream.js`   | `nt-*` event handling (current run only), grapheme interpolator, error view             |
 | `copy.js`     | `requestKey`, Copy/Listen enabling, Copy actions                                         |
 | `dictionary.js` | Word dictionary POS tabs (active variant across `#word-meta` swaps), synonym lookup, reference pane placement, word-details trigger state |
-| `pcm.js`      | `PcmPlayer`: little-endian PCM16 scheduled on Web Audio                                    |
-| `speech.js`   | Listen buttons: gesture-bound audio unlock, single page-wide voice, `/speech` stream, replay cache |
+| `pcm.js`      | `PcmPlayer` schedules little-endian PCM16 on Web Audio with optional 0.8× time stretching |
+| `speech.js`   | Source, phrase and translation playback with a single page-wide voice, `/speech` stream and replay cache |
 | `prefs.js`    | `nt.preferences` cookie, Tone, UI language, chip bars, More listbox (fill, placement)    |
 | `listbox.js`  | More listbox keyboard, roving focus, hover focus and typeahead (useListNavigation, useTypeahead) |
 | `settings.js` | Settings popover: placement, focus in and back, `aria-controls`, `aria-owns` mirror      |

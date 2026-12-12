@@ -35,25 +35,24 @@ func Flags(in TranslateInput) map[string]any {
 		metaLang = "KOREAN"
 	}
 	return map[string]any{
-		"source":                in.Source,
-		"target":                in.Target,
-		"uiLang":                in.UILang,
-		"sourceName":            promptName(in.Source),
-		"targetName":            promptName(in.Target),
-		"uiLangName":            promptName(in.UILang),
-		"metaLang":              metaLang,
-		"uiKo":                  in.UILang == "ko",
-		"isPolish":              isPolish,
-		"kr":                    kr,
-		"autoSource":            in.Source == "auto",
-		"intentSentence":        in.Intent == "sentence",
-		"modeFriends":           in.Mode == "friends",
-		"modeCasual":            in.Mode == "casual",
-		"modeProfessional":      in.Mode == "professional",
-		"modeUpper":             strings.ToUpper(in.Mode), // modes are ASCII
-		"populateFormalityNote": kr && in.Target == "ko" && in.Mode != "friends",
-		"detailReminder":        pairInvolvesForeign && !isPolish,
-		"manyAlternatives":      kr || in.Target == "ja",
+		"source":           in.Source,
+		"target":           in.Target,
+		"uiLang":           in.UILang,
+		"sourceName":       promptName(in.Source),
+		"targetName":       promptName(in.Target),
+		"uiLangName":       promptName(in.UILang),
+		"metaLang":         metaLang,
+		"uiKo":             in.UILang == "ko",
+		"isPolish":         isPolish,
+		"kr":               kr,
+		"autoSource":       in.Source == "auto",
+		"intentSentence":   in.Intent == "sentence",
+		"modeFriends":      in.Mode == "friends",
+		"modeCasual":       in.Mode == "casual",
+		"modeProfessional": in.Mode == "professional",
+		"modeUpper":        strings.ToUpper(in.Mode), // modes are ASCII
+		"detailReminder":   pairInvolvesForeign && !isPolish,
+		"manyAlternatives": kr || in.Target == "ja",
 	}
 }
 

@@ -11,6 +11,7 @@
     "rationale": "The main text is one character over the 4,000-character speech limit.",
     "alternatives": [
       {
+        "label": "Shorter",
         "text": "짧은 대안",
         "note": "A short alternative that can still be pronounced."
       }

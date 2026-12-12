@@ -23,11 +23,15 @@ export function debounceFor(text, ms) {
 const SENTENCE_TERMINATORS = /[.!?。！？…]/
 
 /** 'word' for up to two tokens and 24 characters without terminators. */
-export function detectIntent(text) {
+export function detectIntent(text, { replying = false, override = null } = {}) {
   const trimmed = text.trim()
-  if (!trimmed || SENTENCE_TERMINATORS.test(trimmed)) return 'sentence'
-  const tokens = trimmed.split(/\s+/).filter(Boolean)
-  return tokens.length <= 2 && trimmed.length <= 24 ? 'word' : 'sentence'
+  if (!isShortInput(trimmed)) return 'sentence'
+  if (override) return override
+  return replying || SENTENCE_TERMINATORS.test(trimmed) ? 'sentence' : 'word'
+}
+
+export function isShortInput(text) {
+  return text.length > 0 && text.length <= 24 && !/[\r\n]/.test(text) && text.split(/\s+/).length <= 2
 }
 
 const count = (text, re) => (text.match(re) ?? []).length
@@ -65,7 +69,7 @@ export function routingDetected({ source, text, live, model }) {
   return model?.text === trimmed ? model.lang : detectLanguage(trimmed)
 }
 
-export const fallbackTargetFor =(detected) => (detected === 'en' ? 'ko' : 'en')
+export const fallbackTargetFor = (detected) => (detected === 'en' ? 'ko' : 'en')
 
 /** Auto source never translates into its own language. */
 export function resolveTarget({ source, target, detected }) {
@@ -97,8 +101,10 @@ export function initComposer(app, ta) {
   let composing = false
 
   const clearTimer = () => {
-    if (timer !== null) clearTimeout(timer)
+    const pending = timer !== null
+    if (pending) clearTimeout(timer)
     timer = null
+    return pending
   }
   const schedule = () => {
     clearTimer()
@@ -192,9 +198,23 @@ export function initComposer(app, ta) {
     button.addEventListener('pointerdown', (event) => event.preventDefault())
 
   document.querySelector('[data-testid="paste-input"]')?.addEventListener('click', async () => {
+    const draft = ta.value
     try {
-      const text = await navigator.clipboard.readText()
-      if (!text) return
+      const clipboard = navigator.clipboard
+      let text
+      if (clipboard.read) {
+        const items = await clipboard.read()
+        for (const item of items) {
+          const image = item.types.find((type) => type.startsWith('image/'))
+          if (!image) continue
+          const file = await item.getType(image)
+          if (ta.value === draft) app.scanImage(file)
+          return
+        }
+        const item = items.find((item) => item.types.includes('text/plain'))
+        if (item) text = await (await item.getType('text/plain')).text()
+      } else text = await clipboard.readText()
+      if (!text || ta.value !== draft) return
       replaceText(text)
       focus()
     } catch {
@@ -229,6 +249,7 @@ export function initComposer(app, ta) {
   }
 
   window.addEventListener('keydown', (event) => {
+    if (document.querySelector('dialog[open]')) return
     // Keys during IME composition belong to the IME (Enter commits it).
     if (event.isComposing || composing) return
     const meta = event.metaKey || event.ctrlKey

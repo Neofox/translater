@@ -104,22 +104,27 @@ export function initPrefs(app, data) {
       }
   })
 
-  /** Change one preference: cookie first (an immediate reload keeps it).
+  /** Change preferences together: cookie first (an immediate reload keeps it).
    * `quiet` skips the re-run when the caller already reschedules (the
    * auto-target flip inside an input change keeps a paste immediate). */
-  function set(key, value, { quiet = false } = {}) {
-    if (app.prefs[key] === value) return
-    app.prefs[key] = value
-    if (key === 'source' || key === 'target') {
-      const recent = key === 'source' ? 'recentSource' : 'recentTarget'
-      if (!FIXED[key].includes(value)) app.prefs[recent] = value
+  function update(changes, { quiet = false } = {}) {
+    for (const [key, value] of Object.entries(changes)) {
+      app.prefs[key] = value
+      if (key === 'source' || key === 'target') {
+        const recent = key === 'source' ? 'recentSource' : 'recentTarget'
+        if (!FIXED[key].includes(value)) app.prefs[recent] = value
+      }
     }
     writePrefsCookie(app.prefs, data.rules)
-    if (key === 'uiLang') applyStrings()
+    if ('uiLang' in changes) applyStrings()
     syncControls()
     postPrefs()
     if (!quiet) app.settingsChanged()
   }
+  function set(key, value, options) {
+    if (app.prefs[key] !== value) update({ [key]: value }, options)
+  }
+  const pair = (source, target) => update({ source, target }, { quiet: true })
 
   document.addEventListener('click', (event) => {
     const el = event.target instanceof Element ? event.target : null
@@ -222,5 +227,5 @@ export function initPrefs(app, data) {
 
   initSettings()
   syncControls()
-  return { set, syncDetected, applyStrings }
+  return { set, pair, syncDetected, applyStrings }
 }

@@ -11,10 +11,12 @@
     "rationale": "해요체 keeps both lines warm but polite.",
     "alternatives": [
       {
+        "label": "More familiar",
         "text": "안녕.\n오늘 잘 지내?",
         "note": "반말 for a close friend."
       },
       {
+        "label": "More formal",
         "text": "안녕하십니까.\n오늘 어떻게 지내십니까?",
         "note": "하십시오체 for a formal setting."
       }

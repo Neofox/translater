@@ -94,7 +94,6 @@ that `code`, or `code` itself when there is none.
 | `modeCasual` | bool | `mode == "casual"` |
 | `modeProfessional` | bool | `mode == "professional"` |
 | `modeUpper` | string | `mode` in ASCII upper case (`FRIENDS`, `CASUAL`, `PROFESSIONAL`) |
-| `populateFormalityNote` | bool | `kr && target == "ko" && mode != "friends"` |
 | `detailReminder` | bool | `pairInvolvesForeign && !isPolish`, where `pairInvolvesForeign = (source != "en" && source != "auto") \|\| target != "en"` |
 | `manyAlternatives` | bool | `kr \|\| target == "ja"` (word intent only) |
 | `toneGuidance` | string | **derived**: `render("tone", view)` |
@@ -117,6 +116,7 @@ the trailing newline), then added to the view. They are single lines.
 | `sentence-reminder` | final user message, part 1, sentence | full view |
 | `word-reminder` | final user message, part 1, word | full view |
 | `detail-guidance` | partial of both system templates | (inherited) |
+| `audience` | recipient and social guidance shared by both system templates and the lean variants | (inherited) |
 | `tone`, `korean-register`, `word-band` | derived variables | (as above) |
 | `variants/lean` | evals: replaces `sentence-system` | full view + `leanCharacters` |
 
@@ -148,9 +148,14 @@ a Go map/struct: that sorts keys and HTML-escapes `<>&`.
 Implemented in code (`internal/prompt`):
 
 - `liveText(s)`: replace every match of
-  `<(\s*\/?\s*(?:source|context|adjustments)\b[^<>]*)>` (case-insensitive,
+  `<(\s*\/?\s*(?:source|audience|context|adjustments)\b[^<>]*)>` (case-insensitive,
   global; `\s` and `\b` with JavaScript semantics) by `‹$1›` (U+2039,
   group 1, U+203A).
+- Both intents accept an optional `audience` of `partner`, `friend`, `coworker`,
+  `manager` or `stranger`. An empty or missing value omits the block. Otherwise
+  emit `"<audience>\n" + audience + "\n</audience>\n\n"`. Tone takes priority.
+  Include the recipient in the result cache key only. Keep it out of the
+  template view, provider cache key and telemetry.
 - Context block: `ctx = trim(context)` (JS `String.prototype.trim`: Unicode
   White_Space plus BOM and line terminators). If non-empty:
   `"<context>\n" + liveText(ctx) + "\n</context>\n\n"`.
@@ -161,7 +166,13 @@ Implemented in code (`internal/prompt`):
   refinements and `previousMain`.
 - Source block: `"<source>\n" + liveText(text) + "\n</source>"` (`text` not
   trimmed).
-- Final user part 2 = context block + adjustments block + source block.
+- Final user part 2 = audience block + context block + adjustments block + source block.
+
+Sentence alternatives carry a required short `label` in the UI language,
+separate from the target-language `text` used by Copy and Listen. The
+`formalityNote` explains how the message may sound, including cues lost
+when reading Korean in translation. It stays empty when there is no useful
+social cue. Words use `primaryUsageNote` for this purpose.
 
 ## Request body
 

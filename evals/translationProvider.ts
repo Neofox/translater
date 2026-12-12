@@ -147,6 +147,7 @@ export function translateInput(vars: Record<string, unknown>): TranslateInput {
     mode: text('mode'),
     intent: text('intent'),
     uiLang: text('uiLang', 'en'),
+    audience: text('audience'),
     context: text('context'),
     // promptfoo expands array vars into separate tests, so cases store
     // refinements as newline-separated text.

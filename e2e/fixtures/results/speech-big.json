@@ -11,10 +11,12 @@
     "rationale": "The fake speech upstream returns 2.5 MiB of PCM for any text containing [fx:speech-big].",
     "alternatives": [
       {
+        "label": "More familiar",
         "text": "안녕 [fx:speech-big]",
         "note": "The fake speech upstream returns 2.5 MiB of PCM for this alternative too."
       },
       {
+        "label": "More formal",
         "text": "안녕하십니까 [fx:speech-big]",
         "note": "The fake speech upstream returns 2.5 MiB of PCM for this alternative too."
       }

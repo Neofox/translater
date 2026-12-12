@@ -108,6 +108,7 @@ test('listen never autoplays and is disabled until the result completes @speech 
   await expect(mainTranslation(page)).not.toBeEmpty()
   await expect(listenButton(page)).toBeDisabled()
   await expect(alternativeListen(page, 0)).toBeDisabled()
+  await expect(page.getByTestId('listen-source')).toBeDisabled()
   await translate(page, 'default')
   for (const button of await page
     .getByTestId('alternative-item')
@@ -117,6 +118,89 @@ test('listen never autoplays and is disabled until the result completes @speech 
   await expectIdle(listenButton(page))
   expect((await fake.stats()).speechRequests).toBe(0)
   expect((await audioState(page)).contexts).toHaveLength(0)
+})
+
+test('original speech follows the reported source language and stops on edit @speech @engine', async ({
+  page,
+  fake,
+}) => {
+  await open(page)
+  await translateKorean(page, 'speech-en')
+  const input = await source(page).inputValue()
+  const original = page.getByTestId('listen-source')
+  await expect(original).toBeEnabled()
+  await original.click()
+  await expectPlaying(original)
+  expect(await spokenInputs(fake)).toEqual([input])
+  expect((await fake.speechBodies())[0]!.instructions).toContain('Korean')
+  await source(page).press('End')
+  await page.keyboard.type('x')
+  await expect(original).toBeDisabled()
+  await expect(original).toHaveAttribute('aria-pressed', 'false')
+  expect(await closedContexts(page)).toEqual([true])
+})
+
+for (const side of ['source', 'target']) {
+  test(`pronounces only the selected ${side} phrase and stops on collapse @speech`, async ({
+    page,
+    fake,
+  }) => {
+    await open(page)
+    if (side === 'source') {
+      await fillSource(
+        page,
+        `오늘 도와줘서 고마워요. 다시 한 번 진심으로 감사드립니다 여러분 [fx:learn-reading] ${nonce()}`,
+      )
+      await waitForDone(page)
+    } else await translate(page, 'default')
+    if ((await mainTranslation(page).getAttribute('role')) === 'button')
+      await mainTranslation(page).press('Enter')
+    const row = page.getByTestId('learning-chunk').nth(1)
+    await row.click()
+    const listen = page.getByTestId('listen-phrase').filter({ visible: true })
+    await expect(listen).toBeVisible()
+    expect((await fake.stats()).speechRequests).toBe(0)
+    await listenButton(page).click()
+    await expectPlaying(listenButton(page))
+    await listen.click()
+    await expectPlaying(listen)
+    await expectIdle(listenButton(page))
+    const requests = await fake.speechBodies()
+    expect(requests).toHaveLength(2)
+    expect(requests[1]!.input).toBe(
+      side === 'source' ? '도와줘서' : '어떻게 지내요',
+    )
+    expect(requests[1]!.instructions).toContain('Korean')
+    await row.click()
+    await expect(listen).toHaveCount(0)
+    expect(await closedContexts(page)).toEqual([true, true])
+  })
+}
+
+test('slower playback uses the original cached audio with no new request @speech @engine', async ({
+  page,
+  fake,
+}) => {
+  await open(page)
+  await translate(page, 'default')
+  const main = listenButton(page)
+  await playThrough(page, main)
+  await page.getByTestId('settings-button').click()
+  await page.getByTestId('speech-speed').selectOption('0.8')
+  await page.keyboard.press('Escape')
+  await playThrough(page, main)
+  const durations = await page.evaluate(() => {
+    type Context = { sources: { buffer: { duration: number } }[] }
+    const { instances } = (
+      window as unknown as { __audio: { instances: Context[] } }
+    ).__audio
+    return instances.map((c) =>
+      c.sources.reduce((t, s) => t + s.buffer.duration, 0),
+    )
+  })
+  expect(durations[0]).toBeCloseTo(0.25, 4)
+  expect(durations[1]).toBeCloseTo(0.3125, 4)
+  expect((await fake.stats()).speechRequests).toBe(1)
 })
 
 test('listen stops explicitly, completes after audio ends, and replays without a new request @speech @engine', async ({

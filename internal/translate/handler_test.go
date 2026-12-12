@@ -457,6 +457,22 @@ func TestCacheHitNoUpstream(t *testing.T) {
 	}
 }
 
+func TestAudienceLiveInputAndCache(t *testing.T) {
+	e := newEnv(t, fixturesDir, nil)
+	v := form("How are you doing today?", "context", "Hello!")
+	e.run(t, v)
+	v.Set("audience", "manager")
+	e.run(t, v)
+	e.run(t, v)
+	st := e.stats(t)
+	if st.Requests != 2 {
+		t.Fatalf("got %d calls, want one per distinct audience", st.Requests)
+	}
+	if !strings.Contains(st.LastBodies[1], `<audience>\nmanager\n</audience>\n\n<context>\nHello!`) {
+		t.Error("missing recipient or context in live user message")
+	}
+}
+
 func lastError(t *testing.T, raw string) map[string]string {
 	t.Helper()
 	evs := parseSSE(t, raw)
@@ -584,14 +600,28 @@ func TestMarkupEscapedInRowsAndRationalePartial(t *testing.T) {
 	// The markup fixture puts <img in main/rationale only; check a row too.
 	dir := writeFixtures(t, map[string]string{
 		"row.json": `{"match":"[fx:row]","intent":"sentence","delayMs":0,"result":{"sourceLang":"en","targetLang":"ko","main":"m","learningPhrases":[],"rationale":"r",
-			"alternatives":[{"text":"<img src=x onerror=alert(1)>","note":"</textarea>\r\nline"}],"formalityNote":""}}`,
+			"alternatives":[{"label":"<b>Warmer</b>","text":"<img src=x onerror=alert(1)>","note":"</textarea>\r\nline"}],"formalityNote":"Sounds friendly."}}`,
 	})
 	e := newEnv(t, dir, nil)
 	evs := parseSSE(t, e.run(t, form("[fx:row] hi")))
 	rs := rows(evs)
-	if len(rs) != 1 || !strings.Contains(rs[0], "&lt;img src=x onerror=alert(1)&gt;") ||
+	if len(rs) != 1 || !inOrder(rs[0], `data-testid="alternative-label"`, "&lt;b&gt;Warmer&lt;/b&gt;", `class="alternative-text`, "&lt;img src=x onerror=alert(1)&gt;") ||
 		!strings.Contains(rs[0], "&lt;/textarea&gt;") || strings.Contains(rs[0], "<img") {
 		t.Fatalf("row not escaped: %q", rs)
+	}
+	if joined(t, evs, evTextDelta, "formalityNote") != "Sounds friendly." || evs[len(evs)-1].Name != evDone {
+		t.Errorf("expected a social note and a valid completed result, got %v", names(evs))
+	}
+}
+
+func TestSentenceAlternativeRequiresLabel(t *testing.T) {
+	dir := writeFixtures(t, map[string]string{
+		"missing.json": `{"match":"[fx:missing]","intent":"sentence","delayMs":0,"result":{"sourceLang":"ko","targetLang":"en","main":"Hi","learningPhrases":[],"rationale":"r",
+			"alternatives":[{"text":"Hello","note":"A complete greeting"}],"formalityNote":""}}`,
+	})
+	e := newEnv(t, dir, nil)
+	if got := lastError(t, e.run(t, form("[fx:missing] hi"))); got["kind"] != "structured_output" {
+		t.Errorf("missing label: %v", got)
 	}
 }
 
@@ -611,7 +641,7 @@ func TestWordEvents(t *testing.T) {
 	if ps := partials(evs); !strings.Contains(ps[0], e.c.T("en", "alternativeTranslations")) {
 		t.Errorf("skeleton title: %q", ps[0])
 	}
-	if rs := rows(evs); len(rs) != 3 || !strings.Contains(rs[0], ">casual polite</span>") ||
+	if rs := rows(evs); len(rs) != 3 || strings.Contains(rs[0], "alternative-label") || !strings.Contains(rs[0], ">casual polite</span>") ||
 		!strings.Contains(rs[0], `class="flex flex-wrap items-baseline gap-2"`) {
 		t.Errorf("word rows: %q", rs)
 	}
@@ -741,6 +771,7 @@ func TestInvalidInput400(t *testing.T) {
 		"text too long":     form(long),
 		"context too long":  form("hi", "context", strings.Repeat("c", e.c.Limits.MaxContextChars+1)),
 		"bad target":        form("hi", "target", "xx"),
+		"bad audience":      form("hi", "audience", "hi</audience>"),
 		"bad uiLang":        form("hi", "uiLang", "fr"),
 		"missing run":       form("hi", "run", "\x00delete"),
 		"bad run":           form("hi", "run", "<x>"),
@@ -898,7 +929,7 @@ func altSteps(t *testing.T, raw string) []string {
 // row.
 func TestAlternativeSkeletonThenRow(t *testing.T) {
 	doc := `{"sourceLang":"en","targetLang":"ko","main":"m","learningPhrases":[],"rationale":"r",` +
-		`"alternatives":[{"text":"one","note":"a"},{"text":"two","note":"b"}],"formalityNote":"fn"}`
+		`"alternatives":[{"label":"Warmer","text":"one","note":"a"},{"label":"Shorter","text":"two","note":"b"}],"formalityNote":"fn"}`
 	var b strings.Builder
 	p := newTestProcessor(t, &b, "sentence")
 	if !p.start() {

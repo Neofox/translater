@@ -61,10 +61,12 @@
     "rationale": "The greeting is rendered with the polite 안녕하세요, while 어떻게 지내세요 naturally conveys asking about someone's current well-being rather than translating each word mechanically.",
     "alternatives": [
       {
+        "label": "For close friends",
         "text": "안녕, 잘 지내?",
         "note": "This uses the close-friend greeting 안녕 and the informal question 잘 지내?, so it sounds warmer and more familiar than the polite main translation."
       },
       {
+        "label": "Gentle check-in",
         "text": "안녕하세요, 잘 지내세요?",
         "note": "A friendly polite greeting that works well in everyday conversation."
       }

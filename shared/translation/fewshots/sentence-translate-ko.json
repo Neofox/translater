@@ -38,17 +38,19 @@
         "characters": []
       }
     ],
-    "rationale": "\"How are you doing\"는 자연스러운 일상 인사입니다. 반말의 친근한 느낌을 살리기 위해 격식 있는 \"How do you do\"보다 현재진행형을 쓴 캐주얼한 표현이 더 잘 어울립니다.",
+    "rationale": "“어떻게 지내”는 요즘 안부를 묻는 말이라 영어에서도 “doing”을 써서 자연스럽게 옮겼어요.",
     "alternatives": [
       {
+        "label": "더 가볍게",
         "text": "How's it going today?",
         "note": "영어권 친구끼리 가장 자주 쓰는 아주 캐주얼한 인사입니다. 반말의 가벼운 느낌과 잘 맞습니다."
       },
       {
+        "label": "조금 더 정중하게",
         "text": "How are you today?",
         "note": "조금 더 중립적이고 공손한 톤입니다. 처음 만난 사람이나 살짝 거리감 있는 사이에 적합합니다."
       }
     ],
-    "formalityNote": ""
+    "formalityNote": "“How are you doing”은 친근하게 들리지만 원문의 반말만큼 가까운 사이임을 드러내지는 않아요."
   }
 }

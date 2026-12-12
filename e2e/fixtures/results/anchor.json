@@ -1,7 +1,7 @@
 {
   "match": "[fx:anchor]",
   "intent": "sentence",
-  "chunk": 569,
+  "chunk": 596,
   "delayMs": 600,
   "result": {
     "sourceLang": "en",
@@ -61,10 +61,12 @@
     "rationale": "Natural wording for a friendly conversation.",
     "alternatives": [
       {
+        "label": "Warmer thanks",
         "text": "정말 고마워요.",
         "note": "A warmer thank you."
       },
       {
+        "label": "Emphasizes the help",
         "text": "도움이 많이 됐어요.",
         "note": "Emphasizes how helpful it was."
       }

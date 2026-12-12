@@ -223,6 +223,8 @@ export function initAdjust(app, ta, relabel) {
    * error message (or null), and what the width depends on. */
   function sync(next) {
     summary = next.summary
+    // On rollback, return to the controls unless the user has moved on.
+    if (next.error && !error && document.activeElement === trigger) open = true
     error = next.error
     if (!ta.value.trim()) open = false
     render()
@@ -246,5 +248,11 @@ export function initAdjust(app, ta, relabel) {
     ta.focus({ preventScroll: true })
   }
 
-  return { menu, show, sync, closeCustom }
+  function applied() {
+    if (!open || beside) return
+    if (content.contains(document.activeElement))
+      trigger.focus({ preventScroll: true })
+    close()
+  }
+  return { menu, show, sync, closeCustom, applied }
 }

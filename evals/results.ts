@@ -49,7 +49,7 @@ export type SentenceResult = {
   main: string
   learningPhrases: LearningPhrase[]
   rationale: string
-  alternatives: { text: string; note: string }[]
+  alternatives: { label: string; text: string; note: string }[]
   formalityNote: string
 }
 

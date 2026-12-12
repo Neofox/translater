@@ -188,6 +188,11 @@ export function initStream(app, form) {
       const span = document.createElement('span')
       span.id = id
       span.textContent = text
+      if (id === 'explanation-formality') {
+        const label = document.createElement('strong')
+        label.textContent = app.t('socialTone')
+        span.prepend(label, ' ')
+      }
       parts.push(span)
     }
     p.replaceChildren(...parts)
@@ -238,12 +243,12 @@ export function initStream(app, form) {
     renderState()
   }
 
-  /** Show an earlier, finished sentence run again (refine rollback);
+  /** Restore a result after a failed adjustment or a cancelled reply.
    * `nodes` are the #result-details children it had. */
   function restore(live, nodes) {
     app.live = live
     main.lang = live.targetLang ?? live.target
-    main.replaceChildren(mainText)
+    if (live.intent !== 'word') main.replaceChildren(mainText)
     details.replaceChildren(...nodes)
     interp.flush(live.main)
     renderState()

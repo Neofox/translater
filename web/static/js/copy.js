@@ -4,8 +4,8 @@
 // and main-readiness rules); the clipboard is the platform API.
 
 /** Page-memory identity of the request settings that produced a result. */
-export function requestKey({ text, source, target, mode, context, refinements, uiLang }) {
-  return JSON.stringify([text.trim(), source, target, mode, context, refinements, uiLang])
+export function requestKey({ text, source, target, mode, context, refinements, uiLang, intent, audience }) {
+  return JSON.stringify([text.trim(), source, target, mode, context, refinements, uiLang, intent, audience])
 }
 
 /** Main Copy text, or null while the result is not current and ready. */

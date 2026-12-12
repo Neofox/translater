@@ -51,6 +51,7 @@
     "rationale": "Repeats the reply the way Korean speakers do.",
     "alternatives": [
       {
+        "label": "Less repetition",
         "text": "네, 좋아요!",
         "note": "Says it once; equally natural."
       }

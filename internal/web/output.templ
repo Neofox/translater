@@ -58,6 +58,30 @@ templ outputPanel(v View) {
 					</div>
 					<p class="detail-enter" hidden></p>
 				</section>
+				<div class="translation-tools">
+					@ui.Pill(ui.PillProps{Tone: "active", Size: "md", Attrs: templ.Attributes{"data-testid": "reply-button", "hidden": true}}) {
+						@icons.Icon("reply", 16, nil)
+						<span></span>
+					}
+					@sourceListen(v)
+					@ui.Pill(ui.PillProps{Size: "md", Attrs: templ.Attributes{"data-testid": "polish", "hidden": true}}) {
+						@icons.Icon("wand-sparkles", 16, nil)
+						<span></span>
+					}
+					@ui.Pill(ui.PillProps{Size: "md", Attrs: templ.Attributes{"data-testid": "switch-intent", "hidden": true}}) {
+						@icons.Icon("arrow-right-left", 16, nil)
+						<span></span>
+					}
+				</div>
+				<details class="comparison" data-testid="compare" hidden>
+					<summary data-t="compare">{ v.T("compare") }</summary>
+					<dl>
+						<dt data-t="original">{ v.T("original") }</dt>
+						<dd data-before></dd>
+						<dt data-t="revised">{ v.T("revised") }</dt>
+						<dd data-after></dd>
+					</dl>
+				</details>
 				<div class="tight-learning-slot" data-testid="tight-learning-slot"></div>
 				<div id="result-details" class="result-details"></div>
 			</div>

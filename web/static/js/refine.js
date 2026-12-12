@@ -98,6 +98,7 @@ export function initRefine(app, form, restore, relabel) {
   let inFlight = false
   let seen = null
   let text = ta.value.trim()
+  let original = ''
 
   app.refinements = () => state.refinements
 
@@ -166,9 +167,13 @@ export function initRefine(app, form, restore, relabel) {
       live, refinements, previousMain, details: clone(details), rows: clone(rows),
     })
     if (!next) return false
+    if (!refinements.length) original = live.main
     state = next
     inFlight = true
     error = null
+    // Reveal the revision as it streams. Removing a custom adjustment
+    // intentionally returns to its editor instead.
+    if (fn === add || !isCustom(refinements[arg])) adjust.applied()
     app.run('refinement')
     return true
   }
@@ -237,7 +242,12 @@ export function initRefine(app, form, restore, relabel) {
     const now = ta.value.trim()
     if (now === text) return
     text = now
+    reset()
+  }
+
+  function reset() {
     state = empty()
+    original = ''
     inFlight = false
     error = null
   }
@@ -255,5 +265,5 @@ export function initRefine(app, form, restore, relabel) {
     }
   }
 
-  return { sync, edited, fill }
+  return { sync, edited, fill, reset, original: () => state.refinements.length ? original : '' }
 }

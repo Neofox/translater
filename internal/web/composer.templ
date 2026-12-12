@@ -37,6 +37,12 @@ templ inputPanel(v View) {
 					}
 				</div>
 				<div class="composer-meta">
+					@ui.Pill(ui.PillProps{Class: "scan-button", Attrs: templ.Attributes{
+						"aria-label": v.T("scanImage"), "title": v.T("scanImage"), "data-t-attr": "aria-label:scanImage title:scanImage",
+						"data-testid": "scan-image", "aria-haspopup": "dialog", "data-input-action": "true",
+					}}) {
+						@icons.Icon("scan-text", 18, nil)
+					}
 					@contextToggle(v)
 					<span class="input-count text-ink-dim">{ v.inputCount() }</span>
 				</div>
@@ -50,7 +56,7 @@ templ inputPanel(v View) {
 // fields reach Langfuse metadata only, never the prompt or cache key.
 templ translateForm() {
 	<form id="translate-form" hx-post="/translate" hx-trigger="nt-run" hx-sync="this:replace" hx-swap="none" hidden>
-		for _, name := range []string{"run", "text", "source", "target", "mode", "intent", "uiLang", "context", "previousMain", "refinements", "analyticsSessionId", "supersedesRunId", "inputRevision", "trigger"} {
+		for _, name := range []string{"run", "text", "source", "target", "mode", "intent", "uiLang", "context", "audience", "previousMain", "refinements", "analyticsSessionId", "supersedesRunId", "inputRevision", "trigger"} {
 			<input type="hidden" name={ name }/>
 		}
 	</form>

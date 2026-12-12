@@ -6,14 +6,10 @@
 TAILWIND := node_modules/.bin/tailwindcss
 CSS_IN   := web/static/css/input.css
 CSS_OUT  := web/static/css/app.css
-# Script gzip target: 40 KB, raised to 42 KB with the inspection gestures
-# and to 44 KB with the measured Adjust menu (a target, not a gate: never
-# cut a feature or parity to meet it).
-SIZE_MAX := 45056
-# Stylesheet gzip target: 29,000 B, the compiled app.css (28,898 B with the
-# Copy confirmation) rounded up to the next thousand. Like the script
-# target, raise it deliberately with the change that needs it.
-CSS_MAX  := 29000
+# Initial page gzip targets include conversation tools, the review dialog
+# and slow playback. The OCR worker, WASM and language data load on demand.
+SIZE_MAX := 51200
+CSS_MAX  := 31000
 
 .PHONY: all generate icons templ css test size check
 

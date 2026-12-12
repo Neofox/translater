@@ -37,10 +37,10 @@ const (
 )
 
 // Fixture is one canned reply. Match lists substrings that must all occur in
-// the last user text part of the request; when several fixtures match, the
-// one with the most entries wins, then the first by filename. default.json
-// answers everything else. A non-nil Error replaces the stream with an HTTP
-// error response.
+// the last user text part. Single markers in reply context are ignored.
+// The most specific match wins, then the first by filename. Unmatched word requests
+// use word.json and other requests use default.json. HTTP errors can match
+// either intent.
 type Fixture struct {
 	Match   Match          `json:"match"`
 	Intent  string         `json:"intent"`
@@ -164,6 +164,11 @@ func (s *server) countAbort() {
 
 type requestBody struct {
 	Model string `json:"model"`
+	Text  struct {
+		Format struct {
+			Name string `json:"name"`
+		} `json:"format"`
+	} `json:"text"`
 	Input []struct {
 		Role    string         `json:"role"`
 		Content jsontext.Value `json:"content"`
@@ -195,7 +200,11 @@ func lastUserText(b requestBody) string {
 	return ""
 }
 
-func (s *server) loadFixtures() (matched []Fixture, def *Fixture, err error) {
+func (s *server) loadFixtures(intent string) (matched []Fixture, def *Fixture, err error) {
+	fallback := defaultFixture
+	if intent == "word" {
+		fallback = "word.json"
+	}
 	entries, err := os.ReadDir(s.dir)
 	if err != nil {
 		return nil, nil, err
@@ -212,9 +221,13 @@ func (s *server) loadFixtures() (matched []Fixture, def *Fixture, err error) {
 		if err := json.Unmarshal(raw, &f); err != nil {
 			return nil, nil, fmt.Errorf("%s: %w", e.Name(), err)
 		}
-		if e.Name() == defaultFixture {
+		if e.Name() == fallback {
 			def = &f
-		} else if len(f.Match) > 0 && !slices.Contains(f.Match, "") {
+		}
+		if intent != "" && f.Intent != "" && f.Intent != intent && f.Error == nil {
+			continue
+		}
+		if len(f.Match) > 0 && !slices.Contains(f.Match, "") {
 			matched = append(matched, f)
 		}
 	}
@@ -249,8 +262,16 @@ func (s *server) responses(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, nil)
 		return
 	}
-	text := lastUserText(body)
-	matched, def, err := s.loadFixtures()
+	fullText := lastUserText(body)
+	text := fullText
+	// A reply carries the previous source (and its fixture marker) as context.
+	// Multi-marker fixtures deliberately match a source plus context or an
+	// adjustment (for example a simulated failure on a context change).
+	if _, rest, ok := strings.Cut(text, "</context>\n\n"); ok {
+		text = rest
+	}
+	intent, _ := strings.CutSuffix(body.Text.Format.Name, "_translation")
+	matched, def, err := s.loadFixtures(intent)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
@@ -258,12 +279,13 @@ func (s *server) responses(w http.ResponseWriter, r *http.Request) {
 	fx := def
 	best := 0
 	for i := range matched { // filename order: a tie keeps the earlier file
-		if n := len(matched[i].Match); n > best && matched[i].Match.in(text) {
-			fx, best = &matched[i], n
+		match := matched[i].Match
+		if len(match) > best && (match.in(text) || len(match) > 1 && match.in(fullText)) {
+			fx, best = &matched[i], len(match)
 		}
 	}
 	if fx == nil {
-		http.Error(w, "no matching fixture and no default.json", http.StatusInternalServerError)
+		http.Error(w, "no matching fixture or default for this intent", http.StatusInternalServerError)
 		return
 	}
 	if fx.Error != nil {

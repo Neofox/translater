@@ -26,6 +26,7 @@ type TranslateInput struct {
 	Mode         string   `json:"mode"`
 	Intent       string   `json:"intent"`
 	UILang       string   `json:"uiLang"`
+	Audience     string   `json:"audience"`
 	Context      string   `json:"context"`
 	PreviousMain string   `json:"previousMain"`
 	Refinements  []string `json:"refinements"`
@@ -39,6 +40,7 @@ var (
 	modes       = []string{"friends", "casual", "professional"}
 	intents     = []string{"sentence", "word"}
 	uiLangs     = []string{"en", "ko"}
+	audiences   = []string{"", "partner", "friend", "coworker", "manager", "stranger"}
 	promptNames = map[string]string{
 		"auto": "the auto-detected source language",
 		"en":   "English",
@@ -85,6 +87,8 @@ func (in TranslateInput) Validate(l contract.Limits) error {
 		return bad("intent", "is not supported")
 	case !slices.Contains(uiLangs, in.UILang):
 		return bad("uiLang", "is not supported")
+	case !slices.Contains(audiences, in.Audience):
+		return bad("audience", "is not supported")
 	case utf16Len(in.Context) > l.MaxContextChars:
 		return bad("context", "is too long")
 	case len(in.Refinements) > l.MaxRefinements:
@@ -118,7 +122,7 @@ func JSTrim(s string) string {
 }
 
 // blockTag is the block-tag pattern of the original TypeScript prompts,
-// /<(\s*\/?\s*(?:source|context|adjustments)\b[^<>]*)>/gi, with JavaScript
+// /<(\s*\/?\s*(?:source|audience|context|adjustments)\b[^<>]*)>/gi, with JavaScript
 // semantics spelled out because RE2 differs: JS \s also covers \v, NBSP,
 // the Zs spaces, LS/PS and the BOM; JS /i without /u does not fold
 // non-ASCII letters (U+017F ſ never matches s), so letters are ASCII
@@ -133,20 +137,22 @@ var blockTag = func() *regexp.Regexp {
 		return b.String()
 	}
 	return regexp.MustCompile(`<(` + ws + `*/?` + ws + `*(?:` +
-		ci("source") + `|` + ci("context") + `|` + ci("adjustments") +
+		ci("source") + `|` + ci("audience") + `|` + ci("context") + `|` + ci("adjustments") +
 		`)\b[^<>]*)>`)
 }()
 
-// LiveText replaces the angle brackets of pasted <source>/<context>/
+// LiveText replaces the angle brackets of pasted <source>/<audience>/<context>/
 // <adjustments> tags with look-alike quotes (‹ ›) so live text can never
 // open or close a prompt block.
 func LiveText(s string) string { return blockTag.ReplaceAllString(s, "‹${1}›") }
 
-// LiveInput is the second text part of the final user message: the optional
-// context and adjustments blocks followed by the source block. Word intent
-// passes only context.
+// LiveInput is the second text part of the final user message. Both intents
+// accept an audience and context. Only sentences accept adjustments.
 func LiveInput(in TranslateInput) string {
 	var b strings.Builder
+	if in.Audience != "" {
+		b.WriteString("<audience>\n" + LiveText(in.Audience) + "\n</audience>\n\n")
+	}
 	if ctx := JSTrim(in.Context); ctx != "" {
 		b.WriteString("<context>\n" + LiveText(ctx) + "\n</context>\n\n")
 	}

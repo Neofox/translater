@@ -104,11 +104,13 @@ func TestContextToggleAndField(t *testing.T) {
 	if meta == nil {
 		t.Fatal("composer-meta missing")
 	}
-	kids := elementChildren(meta)
-	if len(kids) != 2 || attrVal(kids[0], "data-testid") != "context-toggle" || !hasClass(kids[1], "input-count") {
-		t.Fatal("composer-meta must hold the context toggle, then the count")
+	toggle := find(meta, byTestID("context-toggle"))
+	if toggle == nil || find(meta, byTestID("scan-image")) == nil || find(meta, byClass("input-count")) == nil {
+		t.Fatal("composer-meta lacks the context toggle, image picker or count")
 	}
-	toggle := kids[0]
+	if dismiss := find(meta, byTestID("context-dismiss")); dismiss == nil || !hasAttr(dismiss, "hidden") {
+		t.Fatal("dismiss is only available for active, collapsed context")
+	}
 	for key, want := range map[string]string{
 		"type":              "button",
 		"class":             ui.PillClass("neutral", "md", "context-toggle"),
@@ -122,7 +124,7 @@ func TestContextToggleAndField(t *testing.T) {
 		}
 	}
 	icon := elementChildren(toggle)
-	if len(icon) != 3 || !hasClass(icon[0], "lucide-reply") || !hasClass(icon[1], "context-toggle-label") || !hasClass(icon[2], "context-toggle-short-label") {
+	if len(icon) != 4 || !hasClass(icon[0], "lucide-reply") || !hasClass(icon[1], "context-toggle-label") || !hasClass(icon[2], "context-toggle-short-label") || !hasAttr(icon[3], "hidden") {
 		t.Fatal("toggle must hold the Reply icon and both labels")
 	}
 	if icon[1].FirstChild.Data != "Replying to…" || icon[2].FirstChild.Data != "Context" {
@@ -139,7 +141,7 @@ func TestContextToggleAndField(t *testing.T) {
 	if tmpl == nil {
 		t.Fatal("template#context-field missing")
 	}
-	kids = elementChildren(tmpl)
+	kids := elementChildren(tmpl)
 	if len(kids) != 1 || attrVal(kids[0], "class") != "composer-context" || hasAttr(kids[0], "hidden") {
 		t.Fatal("template#context-field > div.composer-context")
 	}

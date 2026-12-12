@@ -474,3 +474,37 @@ func TestMatchListMostSpecificWins(t *testing.T) {
 		t.Errorf("string match = %q, want [[fx:plain]]", m)
 	}
 }
+
+func TestTranslationIntentAndReplyContext(t *testing.T) {
+	dir := t.TempDir()
+	for name, fixture := range map[string]string{
+		"default.json": `{"intent":"sentence","delayMs":0,"result":{"main":"hello"}}`,
+		"word.json":    `{"match":"[fx:word]","intent":"word","delayMs":0,"result":{"headword":"hi"}}`,
+		"reading.json": `{"match":"[fx:reading]","intent":"sentence","delayMs":0,"result":{"main":"read"}}`,
+	} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(fixture), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	h := fakeopenai.Handler(dir)
+	for _, tc := range []struct{ intent, text, want string }{
+		{"sentence", "[fx:word] hi", `{"main":"hello"}`},
+		{"word", "hi", `{"headword":"hi"}`},
+		{"word", "[fx:reading] hi", `{"headword":"hi"}`},
+		{"sentence", "<context>\n[fx:reading]\n</context>\n\n<source>\nHi\n</source>", `{"main":"hello"}`},
+		{"sentence", "<source>\n[fx:reading]\n</source>", `{"main":"read"}`},
+	} {
+		body := `{"text":{"format":{"name":"` + tc.intent + `_translation"}},"input":[{"role":"user","content":` + strconv.Quote(tc.text) + `}]}`
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/v1/responses", strings.NewReader(body)))
+		var result string
+		for _, ev := range readEvents(t, rec.Body) {
+			if ev.Name == "response.output_text.delta" {
+				result += ev.Data["delta"].(string)
+			}
+		}
+		if result != tc.want {
+			t.Errorf("%s %q: got %s, want %s", tc.intent, tc.text, result, tc.want)
+		}
+	}
+}

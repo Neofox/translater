@@ -53,17 +53,19 @@
         "characters": []
       }
     ],
-    "rationale": "Cleaned up the chat-shorthand (\"u\" → \"you\"), softened the imperative into a request with \"Could you\", and added normal capitalization: keeps the friendly tone but reads like a polished message rather than a quick text.",
+    "rationale": "Spelling out “you” and “document” makes the message easier to read while “Thanks” keeps it conversational.",
     "alternatives": [
       {
+        "label": "Softer request",
         "text": "Whenever you have a moment, could you send over the doc? Thanks!",
         "note": "Leads with the time flexibility, which softens the ask further. Keeps the informal \"doc\" shorthand."
       },
       {
-        "text": "Please send the document when you have a sec: no rush, thanks.",
-        "note": "Direct and polite; the \"no rush\" makes the casual \"sec\" feel considerate rather than sloppy."
+        "label": "More direct",
+        "text": "Please send the document when you have a moment. Thanks!",
+        "note": "“Please send” states the request directly while leaving the timing flexible."
       }
     ],
-    "formalityNote": ""
+    "formalityNote": "“When you get a chance” gives the recipient room to choose a time, so the request feels less urgent."
   }
 }

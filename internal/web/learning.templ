@@ -26,7 +26,6 @@ type learningFact struct {
 // trim), with baseForm in the analysed language.
 func (v LearningRowsView) facts(c learning.Chunk) []learningFact {
 	all := []learningFact{
-		{"inThisSentence", c.Gloss, ""},
 		{"baseForm", c.BaseForm, v.Language},
 		{"literalMeaning", c.LiteralMeaning, ""},
 		{"naturalMeaning", c.NaturalMeaning, ""},
@@ -34,10 +33,14 @@ func (v LearningRowsView) facts(c learning.Chunk) []learningFact {
 		{"notes", c.UsageNote, ""},
 		{"omissions", c.Omissions, ""},
 	}
+	// The row above the detail already shows the phrase and its gloss.
+	seen := map[string]bool{prompt.JSTrim(chunkGloss(c)): true}
 	var out []learningFact
 	for _, f := range all {
-		if prompt.JSTrim(f.value) != "" {
+		value := prompt.JSTrim(f.value)
+		if value != "" && !seen[value] {
 			out = append(out, f)
+			seen[value] = true
 		}
 	}
 	return out
@@ -66,6 +69,7 @@ templ LearningRows(v LearningRowsView) {
 						<span lang={ v.Language }>{ c.Text }</span><span aria-hidden="true">→</span><span>{ chunkGloss(c) }</span>
 					</button>
 					<div id={ phraseID(v.Run, i) } class="phrase-detail" role="region" aria-label={ c.Text } hidden>
+						@phraseListen(v.T("listenPhrase"))
 						<dl class="learning-facts">
 							for _, f := range v.facts(c) {
 								<div>

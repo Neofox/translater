@@ -51,11 +51,12 @@
     "rationale": "A warm, everyday thank-you in natural English.",
     "alternatives": [
       {
+        "label": "More polished",
         "text": "Thank you for your help today.",
         "note": "A little more complete; still friendly."
       }
     ],
-    "formalityNote": ""
+    "formalityNote": "“Thanks” sounds friendly, but the 요 in 고마워요 adds a touch of politeness that English leaves implicit."
   },
   "error": null
 }

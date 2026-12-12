@@ -83,7 +83,7 @@ export default function checks(
         [
           result.rationale,
           result.formalityNote,
-          ...result.alternatives.map((a) => a.note),
+          ...result.alternatives.flatMap((a) => [a.label, a.note]),
           ...result.learningPhrases.flatMap((p) => [
             p.gloss,
             p.grammar,

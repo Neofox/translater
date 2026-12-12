@@ -45,10 +45,12 @@
     "rationale": "이모지 😀 와 따옴표 \"…\" 가 섞인 설명입니다.",
     "alternatives": [
       {
+        "label": "More familiar",
         "text": "오늘 잘 지내?",
         "note": "반말 drops the 요 politeness marker entirely. Using 반말 signals you consider the listener a close equal: saying this to someone older or higher-status would come across as rude."
       },
       {
+        "label": "More respectful",
         "text": "오늘 잘 지내세요?",
         "note": "The 시 honorific infix in 지내시다 elevates the listener: common when speaking to someone slightly above you in age or rank, like a senior coworker or a friend's parent."
       }

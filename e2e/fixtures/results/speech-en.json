@@ -11,6 +11,7 @@
     "rationale": "Reports targetLang en for the default fixture's main text, so Listen keys the same text under another language.",
     "alternatives": [
       {
+        "label": "In English",
         "text": "Speech language check [fx:speech-en]",
         "note": "The only alternative of the en speech fixture."
       }

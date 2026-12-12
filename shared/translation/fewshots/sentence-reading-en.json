@@ -38,17 +38,19 @@
         "characters": []
       }
     ],
-    "rationale": "The Korean greeting asks how someone is getting along; this is its natural everyday English equivalent.",
+    "rationale": "어떻게 지내요 asks how someone is getting along, so “doing” here refers to their well-being.",
     "alternatives": [
       {
+        "label": "More relaxed",
         "text": "How is it going today?",
         "note": "A more informal English greeting with the same meaning."
       },
       {
+        "label": "Focus on their day",
         "text": "How's your day going?",
         "note": "Asks about the day rather than the person, a very common casual check-in in English."
       }
     ],
-    "formalityNote": ""
+    "formalityNote": "“How are you doing” conveys the warmth of 지내요, but English leaves the politeness of 요 implicit."
   }
 }

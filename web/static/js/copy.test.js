@@ -4,8 +4,9 @@ import { COPIED_MS, copyableMain, flashCopied, requestKey } from './copy.js'
 
 const req = { text: ' hi ', source: 'auto', target: 'ko', mode: 'casual', context: '', refinements: [], uiLang: 'en' }
 
-test('requestKey matches translationRequestKey', () => {
-  assert.equal(requestKey(req), JSON.stringify(['hi', 'auto', 'ko', 'casual', '', [], 'en']))
+test('requestKey invalidates copy when the audience or manual intent changes', () => {
+  assert.notEqual(requestKey(req), requestKey({ ...req, audience: 'manager' }))
+  assert.notEqual(requestKey({ ...req, intent: 'sentence' }), requestKey({ ...req, intent: 'word' }))
   assert.notEqual(requestKey(req), requestKey({ ...req, uiLang: 'ko' }))
   assert.equal(requestKey(req), requestKey({ ...req, text: 'hi' }))
 })

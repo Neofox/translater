@@ -38,6 +38,7 @@
     "rationale": "The honorific 지내세요 softens the greeting: it shows gentle respect without the stiffness of a formal ending.",
     "alternatives": [
       {
+        "label": "More deferential",
         "text": "오늘 잘 지내고 계세요?",
         "note": "계세요 is an even gentler honorific form, suited to someone older."
       }

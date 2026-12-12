@@ -22,7 +22,7 @@ func load(t *testing.T) *Contract {
 
 func TestLoadsEverything(t *testing.T) {
 	c := load(t)
-	for _, n := range []string{"language-rule", "sentence-system", "word-system", "sentence-reminder", "word-reminder", "detail-guidance", "tone", "korean-register", "word-band", "variants/lean"} {
+	for _, n := range []string{"language-rule", "sentence-system", "word-system", "sentence-reminder", "word-reminder", "detail-guidance", "audience", "tone", "korean-register", "word-band", "variants/lean"} {
 		if c.Templates[n] == nil {
 			t.Errorf("template %q missing", n)
 		}

@@ -108,11 +108,11 @@ func TestLearningRows(t *testing.T) {
 		}
 		return out
 	}
-	// JS trim: NBSP and BOM are blank, so only the gloss shows.
-	if got := dt(rows[0]); !slices.Equal(got, []string{"In this sentence"}) {
+	// Blank fields and the gloss already shown by the parent are omitted.
+	if got := dt(rows[0]); len(got) != 0 {
 		t.Errorf("row 0 facts %q", got)
 	}
-	want := []string{"Base form", "Literal", "Natural", "Grammar", "Notes", "Left out"}
+	want := []string{"Base form", "Literal", "Grammar", "Notes", "Left out"}
 	if got := dt(rows[1]); !slices.Equal(got, want) {
 		t.Errorf("row 1 facts %q, want %q", got, want)
 	}

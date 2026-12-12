@@ -9,29 +9,58 @@ import (
 // result completes (copy.js). speech.js drives it: the Pill tone (neutral or
 // active), labels, aria-pressed/aria-busy, the error notice after the Pill
 // and the icon. One of its three icons shows at a time; speech.js flips
-// their hidden attributes (keyed by data-icon). The labelled variant is the
-// main toolbar's; alternatives use the compact icon-only one.
+// their hidden attributes (keyed by data-icon).
 templ listenButton(label string, labelled bool) {
 	<span class="relative inline-flex shrink-0">
-		@ui.Pill(listenPill(label, labelled)) {
-			@icons.Icon("loader-circle", 14, templ.Attributes{"class": "animate-spin motion-reduce:animate-none", "data-icon": "loading", "hidden": true})
-			@icons.Icon("square", 14, templ.Attributes{"data-icon": "stop", "hidden": true})
-			@icons.Icon("volume-2", 14, templ.Attributes{"data-icon": "listen"})
-			if labelled {
-				<span data-t="listen">{ label }</span>
-			}
-		}
+		@listenControl(label, "listen", "listen-button", labelled, "")
 	</span>
 }
 
-func listenPill(label string, labelled bool) ui.PillProps {
+templ sourceListen(v View) {
+	<div class="flex flex-wrap items-center gap-2">
+		@listenControl(v.T("listenSource"), "listenSource", "listen-source", true, v.T("original"))
+	</div>
+}
+
+templ phraseListen(label string) {
+	<div class="mb-3 flex flex-wrap items-center gap-2">
+		@listenControl(label, "listenPhrase", "listen-phrase", true, "")
+	</div>
+}
+
+templ speedSetting(v View) {
+	<label class="mt-3 grid gap-1 text-xs font-semibold">
+		<span data-t="speechSpeed">{ v.T("speechSpeed") }</span>
+		<select data-testid="speech-speed" class="min-h-11 cursor-pointer rounded-md border border-border bg-panel px-2 text-base text-ink">
+			<option value="1">1×</option>
+			<option value="0.8">0.8×</option>
+		</select>
+	</label>
+}
+
+templ listenControl(label, key, id string, labelled bool, short string) {
+	@ui.Pill(listenPill(label, key, id, labelled)) {
+		@icons.Icon("loader-circle", 14, templ.Attributes{"class": "animate-spin motion-reduce:animate-none", "data-icon": "loading", "hidden": true})
+		@icons.Icon("square", 14, templ.Attributes{"data-icon": "stop", "hidden": true})
+		@icons.Icon("volume-2", 14, templ.Attributes{"data-icon": "listen"})
+		if labelled {
+			<span data-t={ key }>{ label }</span>
+			if short != "" {
+				<span class="short-original" aria-hidden="true" data-t="original">{ short }</span>
+			}
+		}
+	}
+}
+
+func listenPill(label, key, id string, labelled bool) ui.PillProps {
 	attrs := templ.Attributes{
 		"disabled": true, "aria-label": label, "title": label,
-		"aria-pressed": "false", "aria-busy": "false", "data-testid": "listen-button",
+		"aria-pressed": "false", "aria-busy": "false", "data-testid": id,
+		"data-listen": key,
 	}
 	if labelled {
 		// The page's own button follows UI-language switches (prefs.js).
-		attrs["data-t-attr"] = "aria-label:listen title:listen"
+		attrs["data-t-attr"] = "aria-label:" + key + " title:" + key
 		return ui.PillProps{Size: "md", Class: "listen-button disabled:cursor-not-allowed disabled:opacity-50", Attrs: attrs}
 	}
 	return ui.PillProps{Class: "listen-button icon-action disabled:cursor-not-allowed disabled:opacity-50", Attrs: attrs}

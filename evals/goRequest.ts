@@ -36,6 +36,7 @@ export type TranslateInput = {
   mode: string
   intent: string
   uiLang: string
+  audience?: string
   context: string
   refinements: string[]
   previousMain: string

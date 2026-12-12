@@ -52,6 +52,7 @@
     "rationale": "Keeps the emoji and the warm tone.",
     "alternatives": [
       {
+        "label": "Shared experience",
         "text": "Thanks a lot! 👨‍👩‍👧 We watched it as a family.",
         "note": "Says the whole family watched together."
       }

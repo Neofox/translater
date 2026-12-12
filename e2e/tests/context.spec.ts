@@ -220,6 +220,8 @@ test('makes UI language available in settings and persists an explicit choice @c
   await page.keyboard.press(tab)
   await expect(button('한')).toBeFocused()
   await page.keyboard.press(tab)
+  await expect(page.getByTestId('speech-speed')).toBeFocused()
+  await page.keyboard.press(tab)
   await expect(group).toBeHidden()
   await expect(trigger).toHaveAttribute('aria-expanded', 'false')
   expect(await focusedOutside(page)).toBe(true)

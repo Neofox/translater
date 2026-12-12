@@ -1,4 +1,4 @@
-// Listen: one page-wide voice for the main and alternative Listen buttons,
+// Listen: one page-wide voice for translations, originals and learning phrases,
 // streamed from POST /speech through pcm.js, with a replay cache of
 // completed audio.
 //
@@ -64,7 +64,7 @@ const ACTIVE = 'border-accent/70 bg-accent-soft [&>svg]:text-accent'
 // A Listen button's error notice.
 const ERROR_CLASS =
   'absolute right-0 top-full z-20 mt-1 max-w-[calc(100vw-2rem)] truncate whitespace-nowrap rounded-md border border-border bg-panel px-2 py-1 text-xs text-ink shadow-sm'
-const SELECTOR = '[data-testid="listen-button"]'
+const SELECTOR = '[data-listen]'
 
 /**
  * Feed `player` the audio for `key`: replayed from `cache`, or POSTed to
@@ -80,8 +80,9 @@ export async function loadAudio({ key, body, player, cache, owner, isCurrent, pl
   const cached = cache.get(key)
   if (cached) {
     for (const chunk of cached.chunks) player.append(chunk, cached.rate)
+    const finished = player.endInput()
     playing()
-    await player.endInput()
+    await finished
     return true
   }
   const res = await request('/speech', { method: 'POST', body, signal: owner.controller.signal })
@@ -95,6 +96,7 @@ export async function loadAudio({ key, body, player, cache, owner, isCurrent, pl
   owner.reader = reader
   const chunks = []
   let bytes = 0
+  let started = false
   for (;;) {
     const next = await reader.read()
     // Late bytes after Stop (Vercel keeps generating) are dropped.
@@ -102,10 +104,15 @@ export async function loadAudio({ key, body, player, cache, owner, isCurrent, pl
     if (next.done) break
     bytes += next.value.byteLength
     if (bytes > MAX_AUDIO_BYTES) throw new Error('Audio exceeds playback limit')
-    if (player.append(next.value, rate)) playing()
+    if (player.append(next.value, rate) && !started) {
+      started = true
+      playing()
+    }
     chunks.push(next.value)
   }
   const finished = player.endInput()
+  // Slow playback needs the full waveform before scheduling.
+  if (!started) playing()
   cache.set(key, { chunks, bytes, rate })
   await finished
   return true
@@ -117,11 +124,19 @@ export function initSpeech(app, codes) {
   // The one playback (set only by a tap): { button, controller, player, reader }.
   let owner = null
   let errorIds = 0
+  const speed = document.querySelector('[data-testid="speech-speed"]')
+  const main = document.querySelector('[data-testid="output-toolbar"] [data-listen]')
 
-  /** The text and language a Listen button pronounces: the current main,
-   * or its alternative row's text. */
+  /** A prepared phrase quotes the language being learned, which may be
+   * the original. Read only the quote, never its gloss or explanation. */
   function speechOf(button) {
     const live = app.live
+    if (button.dataset.listen === 'listenSource')
+      return { text: live.text, language: live.sourceLang ?? live.source }
+    if (button.dataset.listen === 'listenPhrase') {
+      const quote = button.closest('li')?.querySelector('[data-testid="learning-chunk"] > [lang]')
+      return { text: quote?.textContent ?? '', language: quote?.lang }
+    }
     const row = button.closest('[data-testid="alternative-item"]')
     const text = row
       ? (row.querySelector('.alternative-text')?.textContent ?? '')
@@ -134,7 +149,7 @@ export function initSpeech(app, codes) {
     if (button._speechStatus === status) return
     button._speechStatus = status
     const active = status !== 'idle'
-    const key = status === 'loading' ? 'speechLoading' : active ? 'stopListening' : 'listen'
+    const key = status === 'loading' ? 'speechLoading' : active ? 'stopListening' : button.dataset.listen
     button.className = active
       ? button.className.replace(NEUTRAL, ACTIVE)
       : button.className.replace(ACTIVE, NEUTRAL)
@@ -165,7 +180,7 @@ export function initSpeech(app, codes) {
     notice.id = `speech-error-${++errorIds}`
     notice.setAttribute('role', 'status')
     notice.title = app.t(key)
-    notice.className = ERROR_CLASS
+    notice.className = button.dataset.listen === 'listen' ? ERROR_CLASS : 'text-xs text-ink'
     notice.textContent = app.t(key)
     wrapper.append(notice)
     button.setAttribute('aria-describedby', notice.id)
@@ -203,7 +218,7 @@ export function initSpeech(app, codes) {
     try {
       const AudioContextClass = globalThis.AudioContext ?? globalThis.webkitAudioContext
       if (!AudioContextClass) return setError(button, 'speechUnavailable')
-      player = new PcmPlayer(new AudioContextClass())
+      player = new PcmPlayer(new AudioContextClass(), { slow: speed.value === '0.8' })
       // Before the first await: iPhone unlocks audio only inside the tap.
       resumed = player.resume()
     } catch {
@@ -256,18 +271,25 @@ export function initSpeech(app, codes) {
     if (owner?.button === button) stop()
     else start(button)
   })
+  // Changing speed only affects the next explicit tap. Keep the original
+  // PCM in the replay cache at either speed.
+  speed.addEventListener('change', stop)
   // The back-forward cache can keep this page: silence it before it freezes.
   addEventListener('pagehide', reset)
 
   /** After the actions' enabled states changed: a disabled or replaced
    * button loses its voice and notice (the reset on `disabled`). */
   function sync() {
-    if (owner && (owner.button.disabled || !owner.button.isConnected)) stop()
     for (const button of document.querySelectorAll(SELECTOR)) {
+      // copy.js gates the toolbar first. A collapsed phrase or a source
+      // behind the mobile reader must also release its playback owner.
+      if (button.dataset.listen !== 'listen')
+        button.disabled = main.disabled || Boolean(button.closest('[hidden], [inert]'))
       if (button._speechDisabled !== undefined && button._speechDisabled !== button.disabled)
         setError(button, null)
       button._speechDisabled = button.disabled
     }
+    if (owner && (owner.button.disabled || !owner.button.isConnected)) stop()
   }
 
   return { reset, sync }

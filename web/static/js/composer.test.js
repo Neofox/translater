@@ -24,6 +24,14 @@ test('debounceFor shortens only for sentence-final punctuation or emoji', () => 
   assert.equal(debounceFor('Done.', 0), 0)
 })
 
+test('a short reply is a sentence unless explicitly looking up a word', () => {
+  assert.equal(detectIntent('괜찮아요', { replying: true }), 'sentence')
+  assert.equal(detectIntent('That works', { replying: true, override: 'word' }), 'word')
+  assert.equal(detectIntent('thanks', { override: 'sentence' }), 'sentence')
+  assert.equal(detectIntent('괜찮아요?', { override: 'word' }), 'word')
+  assert.equal(detectIntent('hi\nthere'), 'sentence')
+})
+
 test('detectIntent', () => {
   assert.equal(detectIntent(''), 'sentence')
   assert.equal(detectIntent('   '), 'sentence')

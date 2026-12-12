@@ -1,0 +1,43 @@
+Local image recognition assets
+
+read.js is our disposable Web Worker. It loads the following unmodified
+files from this app only when someone pastes or selects an image. The app
+includes them in its Go binary, so an install or CDN is unnecessary.
+
+tesseract-core-lstm.js, tesseract-core-lstm.wasm and LICENSE
+  npm pack --ignore-scripts tesseract.js-core@6.1.2
+  Extract from package/ in the npm archive.
+  https://github.com/naptha/tesseract.js-core
+  Apache License 2.0 (see LICENSE).
+
+eng.traineddata.gz and kor.traineddata.gz
+  npm pack --ignore-scripts @tesseract.js-data/eng@1.0.0 @tesseract.js-data/kor@1.0.0
+  Extract from package/4.0.0_best_int/ in the respective npm archives.
+  https://github.com/naptha/tessdata
+  The npm language packages credit Balearica and jeromewu, MIT.
+
+SHA-256
+48a3ee8e00924cb8c7f0cc0d099b1318fea120af56b3ee8fb3a70dd2311806c2  tesseract-core-lstm.js
+220e2e87551edccb85519796a170469f8ab2a8055216789e3b8b1ada18b7bc2b  tesseract-core-lstm.wasm
+45b4cb346724ac1774f1c36f42f182b887bcdb28ebe63e6fff90ac41f3fcff91  eng.traineddata.gz
+78c21276ab14c9bb734d83be1055d9fe5469a4e7e977c51ad385be5737e61126  kor.traineddata.gz
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.

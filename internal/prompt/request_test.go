@@ -85,6 +85,39 @@ func TestBuildRequestMatchesFixtures(t *testing.T) {
 	}
 }
 
+// The recipient affects both translation and polishing, but the provider
+// must be able to reuse everything before the live input.
+func TestAudienceChangesOnlyLiveInput(t *testing.T) {
+	c := loadContract(t)
+	for _, in := range []TranslateInput{
+		sentence("Can you call me?", "en", "ko"),
+		sentence("Can you call me?", "en", "en"),
+		word("thanks", "en", "ko"),
+		word("thanks", "en", "en"),
+	} {
+		base, err := BuildRequest(c, in, defaultConfig)
+		if err != nil {
+			t.Fatal(err)
+		}
+		seen := map[string]bool{key(in): true}
+		for _, recipient := range []string{"partner", "friend", "coworker", "manager", "stranger"} {
+			in.Audience = recipient
+			body, err := BuildRequest(c, in, defaultConfig)
+			if err != nil {
+				t.Fatal(err)
+			}
+			block := `<audience>\n` + recipient + `\n</audience>\n\n`
+			if !strings.Contains(string(body), block+`<source>\n`) || strings.Replace(string(body), block, "", 1) != string(base) {
+				t.Errorf("%s %s %s: expected only the live block to change", in.Intent, in.Target, recipient)
+			}
+			if seen[key(in)] {
+				t.Errorf("%s %s %s: reused another recipient's result", in.Intent, in.Target, recipient)
+			}
+			seen[key(in)] = true
+		}
+	}
+}
+
 // rawSchema returns the request's text.format.schema exactly as encoded,
 // compacted: unlike the parsed comparison above, it keeps key order.
 func rawSchema(t *testing.T, body []byte) string {
@@ -203,7 +236,7 @@ func TestFlagsDefinitions(t *testing.T) {
 		"sourceName": "the auto-detected source language", "targetName": "Japanese", "uiLangName": "Korean",
 		"metaLang": "KOREAN", "uiKo": true, "isPolish": false, "kr": false, "autoSource": true,
 		"intentSentence": false, "modeFriends": false, "modeCasual": false, "modeProfessional": true,
-		"modeUpper": "PROFESSIONAL", "populateFormalityNote": false, "detailReminder": true,
+		"modeUpper": "PROFESSIONAL", "detailReminder": true,
 		"manyAlternatives": true,
 	}
 	if d := cmp.Diff(want, f); d != "" {

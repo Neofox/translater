@@ -11,10 +11,12 @@
     "rationale": "The fake speech upstream answers HTTP 500 for any text containing [fx:speech-error].",
     "alternatives": [
       {
+        "label": "More familiar",
         "text": "안녕 [fx:speech-error]",
         "note": "The fake speech upstream answers HTTP 500 for this alternative too."
       },
       {
+        "label": "More formal",
         "text": "안녕하십니까 [fx:speech-error]",
         "note": "The fake speech upstream answers HTTP 500 for this alternative too."
       }

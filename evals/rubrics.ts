@@ -9,6 +9,7 @@ type Vars = {
   intent: string
   mode: string
   uiLang?: string
+  audience?: string
   context?: string
   refinements?: string
   previousMain?: string
@@ -21,6 +22,9 @@ export function requestSummary(vars: Vars) {
   return [
     `Request: ${vars.source} -> ${vars.target} (${vars.intent} mode, tone "${vars.mode}"). Source text:`,
     `<source>${vars.text}</source>`,
+    vars.audience
+      ? `The recipient is the user's ${vars.audience}. The selected tone takes priority.`
+      : '',
     vars.context
       ? `The user is replying to: <context>${vars.context}</context>`
       : '',
@@ -60,7 +64,7 @@ ${requestSummary(vars)}
 The learner reads ${reader} fluently; every explanation must be written in that language.
 
 Grade ONLY the explanatory content, not the translation choice itself:
-sentence results: rationale, alternatives[].note, formalityNote, and each learningPhrases entry
+sentence results: rationale, alternatives[].label, alternatives[].note, formalityNote, and each learningPhrases entry
 (gloss, baseForm, literalMeaning, naturalMeaning, grammar, omissions, usageNote, characters,
 grammarHighlights, sourceTexts); word results: primaryUsageNote, alternativeTranslations notes and
 register tags, posList definitions and examples, synonyms, etymology, notes, grammar, characters.
@@ -69,6 +73,8 @@ register tags, posList definitions and examples, synonyms, etymology, notes, gra
 - Usefulness: insightful for a learner (nuance, register, idiom, culture), not generic filler
   like "this is casual". grammarHighlights mark only genuinely noteworthy grammar, sparingly.
 - Alignment: glosses and sourceTexts match the phrase they belong to.
+- Each alternative label briefly names a real difference. A social note should explain how
+  the wording may come across without assuming the recipient's feelings.
 - Concise and not redundant. Empty fields are fine when there is nothing useful to say.
 Score: 1.0 an expert teacher would endorse every claim and find it helpful; 0.8 correct but
 somewhat generic; 0.6 thin, redundant or slightly imprecise; 0.4 contains a false claim;

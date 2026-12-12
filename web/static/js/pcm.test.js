@@ -55,6 +55,32 @@ test('joins odd byte boundaries and decodes signed little-endian samples', () =>
   assert.ok(Math.abs(sources[1].starts[0] - (1.02 + 1 / 24000)) < 1e-9)
 })
 
+test('0.8× practice lengthens a tone without lowering its pitch, including across odd byte splits', () => {
+  const { context, sources } = audioHarness()
+  const pcm = new PcmPlayer(context, { slow: true })
+  const audio = new Uint8Array(48000)
+  const samples = new DataView(audio.buffer)
+  for (let i = 0; i < 24000; i++)
+    samples.setInt16(2 * i, 20000 * Math.sin((2 * Math.PI * 220 * i) / 24000), true)
+  for (let i = 0; i < audio.length; i += 317)
+    pcm.append(audio.subarray(i, i + 317), 24000)
+  pcm.endInput()
+  const output = sources.flatMap((source) => Array.from(source.buffer.samples))
+  assert.equal(output.length, 30000)
+  const cycles = output.filter((v, i) => v > 0 && output[i - 1] <= 0).length
+  assert.ok(Math.abs(cycles - 275) <= 2, `expected 220 Hz for 1.25s, got ${cycles} cycles`)
+  assert.ok(output.every((v) => Math.abs(v) <= 1))
+})
+
+test('stopping a buffered practice clip prevents late playback', async () => {
+  const { context, sources } = audioHarness()
+  const pcm = new PcmPlayer(context, { slow: true })
+  assert.equal(pcm.append(new Uint8Array(12000), 24000), false)
+  pcm.stop()
+  await pcm.endInput()
+  assert.equal(sources.length, 0)
+})
+
 test('finishes only after the final scheduled audio ends', async () => {
   const { player, sources } = audioHarness()
   const pcm = player()

@@ -253,10 +253,10 @@ test('initial phrase details reveal locally and only grammar constructions are u
   const detail = visibleDetails(page)
   await expect(detail).toHaveCount(1)
   await expect(detail.locator('dt')).toContainText([
-    STRINGS.en.inThisSentence,
     STRINGS.en.baseForm,
     STRINGS.en.grammar,
   ])
+  await expect(detail.locator('dd')).not.toContainText(['how are you doing'])
   await expect(detail.getByText('지내다', { exact: true })).toBeVisible()
   await expect(detail.locator('dd[lang="ko"]')).toHaveText('지내다')
   await expect(
@@ -591,12 +591,8 @@ test('no-alternatives desktop example keeps all learning facts in phrase details
   await rows(page).first().click()
   await expect(rows(page)).toHaveCount(24)
   const detail = page.locator('.phrase-detail').filter({ visible: true })
-  await expect(detail.locator('dt')).toHaveText([
-    STRINGS.en.inThisSentence,
-    STRINGS.en.baseForm,
-    STRINGS.en.literalMeaning,
-    STRINGS.en.naturalMeaning,
-  ])
+  await expect(detail.locator('dt')).toHaveText([STRINGS.en.baseForm])
+  await expect(rows(page).first()).toContainText('today')
   expect(
     await page.evaluate(
       (el) =>

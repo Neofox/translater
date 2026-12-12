@@ -364,6 +364,7 @@ func (p *processor) alternative(ev jsonstream.Event) bool {
 		return true
 	}
 	var alt struct {
+		Label    string   `json:"label"`
 		Text     string   `json:"text"`
 		Note     string   `json:"note"`
 		Register []string `json:"register"`
@@ -371,7 +372,7 @@ func (p *processor) alternative(ev jsonstream.Event) bool {
 	if json.Unmarshal(ev.Raw, &alt) != nil {
 		return true
 	}
-	html, ok := p.render(web.AlternativeRow(i, p.word, alt.Text, alt.Note, alt.Register, p.altLabels[0], p.altLabels[1]))
+	html, ok := p.render(web.AlternativeRow(i, p.word, alt.Label, alt.Text, alt.Note, alt.Register, p.altLabels[0], p.altLabels[1]))
 	return ok && p.replaceSkeleton(html)
 }
 

@@ -18,6 +18,13 @@ templ contextToggle(v View) {
 		@icons.Icon("reply", 18, nil)
 		<span class="context-toggle-label" data-t="contextToggle">{ v.T("contextToggle") }</span>
 		<span class="context-toggle-short-label" data-t="contextShort">{ v.T("contextShort") }</span>
+		<span data-testid="context-preview" hidden></span>
+	}
+	@ui.Pill(ui.PillProps{Class: "context-dismiss", Attrs: templ.Attributes{
+		"aria-label": v.T("contextClear"), "title": v.T("contextClear"), "data-testid": "context-dismiss",
+		"data-t-attr": "aria-label:contextClear title:contextClear", "data-input-action": "true", "hidden": true,
+	}}) {
+		@icons.Icon("x", 16, nil)
 	}
 }
 
@@ -31,7 +38,16 @@ templ contextField(v View) {
 	<template id="context-field">
 		<div class="composer-context">
 			<div class="context-field">
+				<div class="context-options">
+					<label for="audience" data-t="audience">{ v.T("audience") }</label>
+					<select id="audience" data-testid="audience">
+						for _, option := range []struct{ value, key string }{{"", "anyone"}, {"partner", "partner"}, {"friend", "friend"}, {"coworker", "coworker"}, {"manager", "manager"}, {"stranger", "stranger"}} {
+							<option value={ option.value } data-t={ option.key }>{ v.T(option.key) }</option>
+						}
+					</select>
+				</div>
 				<textarea maxlength={ strconv.Itoa(v.Contract.Limits.MaxContextChars) } placeholder={ v.T("contextPlaceholder") } aria-label={ v.T("contextToggle") } data-t-attr="placeholder:contextPlaceholder aria-label:contextToggle" data-testid="context-textarea" class="field-sizing-content max-h-24 min-h-12 w-full resize-none bg-transparent px-4 py-2 pr-12 text-sm leading-relaxed text-ink placeholder:text-ink-dim focus:outline-none scrollbar-thin"></textarea>
+				<p class="reply-gloss" hidden></p>
 				<button type="button" aria-label={ v.T("contextClear") } data-t-attr="aria-label:contextClear" data-testid="context-clear" class="absolute right-1 top-1 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded text-ink transition hover:text-accent" hidden>
 					@icons.Icon("x", 12, nil)
 				</button>

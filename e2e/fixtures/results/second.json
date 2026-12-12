@@ -44,6 +44,7 @@
     "rationale": "반가워요 is the warm, everyday way to say you are glad to see someone.",
     "alternatives": [
       {
+        "label": "Plainer wording",
         "text": "다시 봐서 좋아요.",
         "note": "Plainer wording that focuses on seeing the person again."
       }

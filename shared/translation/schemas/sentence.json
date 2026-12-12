@@ -160,6 +160,12 @@
       "items": {
         "type": "object",
         "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "A short, distinctive heading in the metadata language describing how this choice differs from main."
+          },
           "text": {
             "type": "string"
           },
@@ -169,6 +175,7 @@
           }
         },
         "required": [
+          "label",
           "text",
           "note"
         ],
@@ -178,7 +185,7 @@
     },
     "formalityNote": {
       "type": "string",
-      "description": "Populate when the target language is Korean and the relationship between speakers materially affects the translation (honorific vs. plain). Brief, in the metadata language (see prompt). Empty string when not relevant."
+      "description": "One short sentence in the metadata language about how the wording may come across socially, including tone cues lost in translation. Empty string when irrelevant."
     }
   },
   "required": [

@@ -308,9 +308,8 @@ export const STATES: VisualState[] = [
     },
   },
   {
-    // A refined result: the Softer re-run replaced main, rationale,
-    // alternatives and phrase rows; the open panel shows Softer pressed and
-    // the trigger its summary.
+    // The revised wording and local comparison are visible after Softer.
+    // A floating Adjust panel closes and the trigger shows the summary.
     name: 'refine-softer',
     async setup(page) {
       await refinePlain(page)

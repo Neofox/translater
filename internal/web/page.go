@@ -21,6 +21,9 @@ import (
 // clientStrings are the UI strings the client modules use: [data-t] labels
 // (relabelled on a UI-language switch) and messages built in JavaScript.
 var clientStrings = []string{
+	"scanImage", "scanTitle", "scanPrivacy", "scanLoading", "scanReview", "scanError", "scanEmpty", "scanChanged", "scanCancel", "scanConfirm", "scanReplace",
+	"listenSource", "listenPhrase", "speechSpeed", "contextLabel", "audience", "anyone", "partner", "friend", "coworker", "manager", "stranger",
+	"replyIn", "replyPlaceholder", "compare", "original", "revised", "asSentence", "backToTranslation", "socialTone", "intentWord", "polishBadge",
 	"tone", "modeFriends", "modeCasual", "modeProfessional", "settings",
 	"sourceText", "translation", "placeholder", "inputText", "paste", "pasteClipboard",
 	"clear", "clearInput", "clearInputTitle", "copy", "copied", "listen", "swapLanguages",
