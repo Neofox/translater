@@ -64,7 +64,7 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           config: evals/ci.promptfooconfig.yaml
-          promptfoo-version: 0.125.1
+          promptfoo-version: 0.127.0
           use-config-prompts: true
           force-run: true
           no-share: true

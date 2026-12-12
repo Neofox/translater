@@ -43,10 +43,10 @@ Routes: `GET /` (page), `POST /translate` (one streaming run,
 
 ## Local development
 
-You need Go (the version in `go.mod`) and Node.js 24 or newer with npm (the
-tooling's unit tests run TypeScript through Node's type stripping). templ comes from
-the `go.mod` tool directive; tailwindcss and lucide-static (icons) come from
-`npm ci`.
+Use the Go version in `go.mod` and npm with Node.js 24.15+ on the 24.x line
+or Node.js 26+. The tooling tests use Node's TypeScript support. The
+`go.mod` tool directive supplies templ. Run `npm ci` to install Tailwind
+and lucide-static (icons).
 
 ```sh
 npm ci
@@ -190,3 +190,8 @@ exact versions and `package-lock.json` records the complete tree; commit both
 when updating, and use `npm ci` for reproducible installs. `lucide-static`
 must match the icon set `internal/web/icons` was generated from (`make icons`
 regenerates it), and `@tailwindcss/cli` changes `app.css` (`make css`).
+
+Keep Promptfoo in sync with `.github/workflows/translation-eval.yml`.
+The `cross-spawn` override replaces the vulnerable 7.0.6 pin in
+`@opencode-ai/sdk`. Recheck that pin and run `npm audit` before removing
+the override.
