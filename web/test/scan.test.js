@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { chatText } from './scan.js'
+import { chatText } from '../static/js/scan.js'
 
 const line = (x0, y0, x1, text) => ({ x0, y0, x1, y1: y0 + 30, text })
 

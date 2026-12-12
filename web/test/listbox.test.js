@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { typeahead } from './listbox.js'
+import { typeahead } from '../static/js/listbox.js'
 
 const fresh = (prev = -1) => ({ typed: '', at: 0, prev, matched: null })
 

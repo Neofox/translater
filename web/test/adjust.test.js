@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { fit } from './adjust.js'
+import { fit } from '../static/js/adjust.js'
 
 test('the trigger is icon-only below 112 px', () => {
   assert.equal(fit(111, [60], 6, 50).iconOnly, true)

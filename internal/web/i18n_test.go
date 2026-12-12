@@ -8,8 +8,6 @@ import (
 	"testing"
 
 	"golang.org/x/net/html"
-
-	"neotranslate/internal/prefs"
 )
 
 // A UI-language switch relabels the page in place (prefs.js applyStrings)
@@ -18,10 +16,10 @@ import (
 // [data-t] / [data-t-attr], or sit inside a re-rendered bar, or be one of
 // the few values the client sets itself.
 func TestUILanguageDifferencesAreRelabelled(t *testing.T) {
-	p, c := newPages(t)
+	p, _ := newPages(t)
 	render := func(ui string) *html.Node {
 		req := httptest.NewRequest(http.MethodGet, "/", nil)
-		req.AddCookie(prefs.Cookie(prefs.Preferences{Source: "auto", Target: "ko", Mode: "casual", UILang: ui}, c.Prefs, false))
+		addPrefs(req, `{"version":1,"source":"auto","target":"ko","mode":"casual","uiLang":"`+ui+`","recentSource":null,"recentTarget":null}`)
 		rec := httptest.NewRecorder()
 		p.HandlePage(rec, req)
 		doc, err := html.Parse(rec.Body)
@@ -101,7 +99,7 @@ func textCovered(n *html.Node) bool {
 		return true
 	case parent.Parent != nil && attrVal(parent.Parent, "data-testid") == "adjust-button": // adjust.js adds the summary
 		return true
-	case parent.Data == "script" && attrVal(parent, "id") == "nt-data": // prefs.uiLang
+	case parent.Data == "script" && attrVal(parent, "id") == "nt-prefs": // prefs.uiLang
 		return true
 	}
 	return false

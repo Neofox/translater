@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { MAX_CACHE_BYTES, createReplayCache, loadAudio, parseRate, replayKey, speechLanguage } from './speech.js'
+import { MAX_CACHE_BYTES, createReplayCache, loadAudio, parseRate, replayKey, speechLanguage } from '../static/js/speech.js'
 
 const audio = (bytes) => ({ chunks: [new Uint8Array(0)], bytes, rate: 24000 })
 

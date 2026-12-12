@@ -7,6 +7,7 @@ import (
 	"encoding/json/v2"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/a-h/templ"
@@ -25,12 +26,11 @@ type fields struct {
 	main         string   // streamed as nt-main-delta, closed by nt-main-ready
 	text         []string // streamed as nt-text-delta
 	alternatives string   // each completed element becomes an AlternativeRow
-	skeletonKey  string   // STRINGS key of the alternatives section title
 }
 
 var intentFields = map[string]fields{
-	"sentence": {main: "main", text: []string{"rationale", "formalityNote"}, alternatives: "alternatives", skeletonKey: "alternatives"},
-	"word":     {main: "primaryTranslation", text: []string{"primaryUsageNote"}, alternatives: "alternativeTranslations", skeletonKey: "alternativeTranslations"},
+	"sentence": {main: "main", text: []string{"rationale", "formalityNote"}, alternatives: "alternatives"},
+	"word":     {main: "primaryTranslation", text: []string{"primaryUsageNote"}, alternatives: "alternativeTranslations"},
 }
 
 // errWrite: the client is gone (a write or flush failed).
@@ -50,7 +50,6 @@ type processor struct {
 	word   bool
 	f      fields
 	scan   *jsonstream.Scanner
-	doc    strings.Builder
 	closed map[string]bool   // top-level strings already closed (first one wins)
 	meta   *web.WordMetaView // word intent: the dictionary fields completed so far
 	seen   map[string]bool   // dictionary fields already taken (first one wins)
@@ -107,7 +106,7 @@ func newProcessor(out *sseWriter, c *contract.Contract, run string, in prompt.Tr
 // start resets #result-details to the empty skeleton and, for a word, the
 // dictionary to its streaming start.
 func (p *processor) start() bool {
-	html, ok := p.render(web.ResultSkeleton(p.c.T(p.uiLang, p.f.skeletonKey)))
+	html, ok := p.render(web.ResultSkeleton(p.c.T(p.uiLang, p.f.alternatives)))
 	if !ok || !p.out.partial(`<hx-partial hx-target="#result-details" hx-swap="innerHTML">`+html+`</hx-partial>`) {
 		return false
 	}
@@ -186,7 +185,6 @@ func (p *processor) dictionary(ev jsonstream.Event) bool {
 // text is not valid JSON (processing must stop) or errWrite when the client
 // is gone.
 func (p *processor) feed(delta string) error {
-	p.doc.WriteString(delta)
 	evs, err := p.scan.Feed(delta)
 	if err != nil { // events completed before the error are dropped too
 		return errMalformed
@@ -220,7 +218,7 @@ func (p *processor) handle(ev jsonstream.Event) bool {
 			switch {
 			case key == p.f.main:
 				return p.out.event(evMainDelta, textPayload{Run: p.run, Text: ev.Text})
-			case p.isText(key):
+			case slices.Contains(p.f.text, key):
 				return p.out.event(evTextDelta, fieldTextPayload{Run: p.run, Field: key, Text: ev.Text})
 			}
 		case jsonstream.StringEnd:
@@ -329,15 +327,6 @@ func (p *processor) learning() bool {
 	})
 }
 
-func (p *processor) isText(key string) bool {
-	for _, k := range p.f.text {
-		if k == key {
-			return true
-		}
-	}
-	return false
-}
-
 // alternative handles an event under alternatives[i]. The first event of a
 // new item settles the previous one and appends the skeleton; the item's
 // completion replaces the skeleton with its row at once, so a run that
@@ -407,18 +396,18 @@ func (p *processor) finish(schema *jsonschema.Schema) (string, error) {
 	if err := p.scan.Close(); err != nil {
 		return "", errMalformed
 	}
-	doc := p.doc.String()
+	doc := p.scan.Bytes()
 	if !jsontext.Value(doc).IsValid() {
 		return "", errMalformed
 	}
-	inst, err := jsonschema.UnmarshalJSON(strings.NewReader(doc))
+	inst, err := jsonschema.UnmarshalJSON(bytes.NewReader(doc))
 	if err != nil {
 		return "", errMalformed
 	}
 	if err := schema.Validate(inst); err != nil {
 		return "", fmt.Errorf("%w: schema validation failed", errMalformed)
 	}
-	return doc, nil
+	return string(doc), nil
 }
 
 // compileSchemas compiles the embedded strict schemas once.

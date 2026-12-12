@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { COPIED_MS, copyableMain, flashCopied, requestKey } from './copy.js'
+import { COPIED_MS, copyableMain, flashCopied, requestKey } from '../static/js/copy.js'
 
 const req = { text: ' hi ', source: 'auto', target: 'ko', mode: 'casual', context: '', refinements: [], uiLang: 'en' }
 

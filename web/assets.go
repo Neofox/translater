@@ -5,8 +5,7 @@ package assets
 
 import "embed"
 
-// FS holds the served files. Unit tests (*.test.js) and the Tailwind inputs
-// are embedded by the patterns but never served (internal/web skips them).
+// FS contains the served files. Client tests live outside the embedded tree.
 //
 //go:embed static/vendor/*.js static/js/*.js static/css/app.css static/favicon.svg static/ocr/*
 var FS embed.FS

@@ -19,8 +19,8 @@ templ Page(v View) {
 			<title>Translater</title>
 			<link rel="stylesheet" href={ v.Asset("css/app.css") }/>
 			<link rel="icon" type="image/svg+xml" href={ v.Asset("favicon.svg") }/>
-			@jsonScript(`type="importmap"`, v.Static.ImportMap())
-			for _, m := range v.Static.Modules() {
+			@v.Static.importMap
+			for _, m := range v.Static.modules {
 				<link rel="modulepreload" href={ m.URL }/>
 			}
 			<script defer src={ v.Asset("vendor/htmx.min.js") }></script>
@@ -48,7 +48,8 @@ templ Page(v View) {
 			@translateForm()
 			@prefsForm(v)
 			@langOption()
-			@jsonScript(`type="application/json" id="nt-data"`, v.Data)
+			@v.Data
+			@templ.JSONScript("nt-prefs", v.Prefs)
 			// Last in <body>, where the original app's floating portal put it.
 			@settingsPopover(v)
 		</body>

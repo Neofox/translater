@@ -32,7 +32,7 @@ css:
 test:
 	go vet ./...
 	go test ./...
-	node --test 'web/static/js/*.test.js'
+	node --test 'web/test/*.test.js'
 
 # Gzip bytes of every script GET / loads (htmx and hx-sse included), and of
 # the stylesheet.

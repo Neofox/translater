@@ -26,11 +26,9 @@
 package jsonstream
 
 import (
-	"bytes"
 	"encoding/json/jsontext"
 	"errors"
 	"fmt"
-	"strconv"
 	"strings"
 	"unicode/utf16"
 	"unicode/utf8"
@@ -45,22 +43,6 @@ type Seg struct {
 
 // Path locates a value from the document root; the root itself is empty.
 type Path []Seg
-
-// String renders the path as in `alternatives[0].note`.
-func (p Path) String() string {
-	var b strings.Builder
-	for i, s := range p {
-		switch {
-		case s.IsIndex:
-			b.WriteString("[" + strconv.Itoa(s.Index) + "]")
-		case i > 0:
-			b.WriteString("." + s.Key)
-		default:
-			b.WriteString(s.Key)
-		}
-	}
-	return b.String()
-}
 
 // Kind is the type of an Event.
 type Kind int
@@ -77,19 +59,8 @@ const (
 	ValueEnd
 )
 
-func (k Kind) String() string {
-	switch k {
-	case StringChunk:
-		return "StringChunk"
-	case StringEnd:
-		return "StringEnd"
-	case ValueEnd:
-		return "ValueEnd"
-	}
-	return "Kind(" + strconv.Itoa(int(k)) + ")"
-}
-
-// Event is one scanner observation.
+// Event is one scanner observation. Path and Raw are read-only views.
+// They remain valid across Feed calls, including when the buffer grows.
 type Event struct {
 	Path Path
 	Kind Kind
@@ -177,6 +148,9 @@ func (s *Scanner) Feed(chunk string) ([]Event, error) {
 	return evs, nil
 }
 
+// Bytes returns a read-only view of the document fed so far.
+func (s *Scanner) Bytes() []byte { return s.buf[:len(s.buf):len(s.buf)] }
+
 // Close reports an error if the document is invalid or incomplete.
 func (s *Scanner) Close() error {
 	if s.err != nil {
@@ -206,7 +180,7 @@ func (s *Scanner) step(c byte, off int, evs *[]Event) error {
 		}
 		if off-s.start == len(s.literal)-1 {
 			s.mode = modeNone
-			s.valueEnd(off+1, "", evs)
+			s.valueEnd(s.start, off+1, evs)
 		}
 		return nil
 	case modeNumber:
@@ -217,7 +191,7 @@ func (s *Scanner) step(c byte, off int, evs *[]Event) error {
 			return errors.New("invalid number")
 		}
 		s.mode = modeNone
-		s.valueEnd(off, "", evs)
+		s.valueEnd(s.start, off, evs)
 	}
 
 	if c == ' ' || c == '\t' || c == '\n' || c == '\r' {
@@ -370,28 +344,32 @@ func (s *Scanner) endString(off int, evs *[]Event) error {
 		f.key, f.state = string(s.text), objColon
 		return nil
 	}
-	p := s.path()
-	if len(s.text) > s.emitted {
-		*evs = append(*evs, Event{Path: p, Kind: StringChunk, Text: string(s.text[s.emitted:])})
-	}
-	text := string(s.text)
-	*evs = append(*evs, Event{Path: p, Kind: StringEnd, Text: text})
-	s.valueEnd(off+1, text, evs)
+	s.valueEnd(s.start, off+1, evs)
 	return nil
-}
-
-// valueEnd records a completed scalar spanning buf[s.start:end].
-func (s *Scanner) valueEnd(end int, text string, evs *[]Event) {
-	*evs = append(*evs, Event{Path: s.path(), Kind: ValueEnd, Text: text, Raw: bytes.Clone(s.buf[s.start:end])})
-	s.advance()
 }
 
 func (s *Scanner) closeContainer(off int, evs *[]Event) error {
-	f := s.frames[len(s.frames)-1]
+	start := s.frames[len(s.frames)-1].start
 	s.frames = s.frames[:len(s.frames)-1]
-	*evs = append(*evs, Event{Path: s.path(), Kind: ValueEnd, Raw: bytes.Clone(s.buf[f.start : off+1])})
-	s.advance()
+	s.valueEnd(start, off+1, evs)
 	return nil
+}
+
+// valueEnd shares the append-only input buffer. Limit capacity so an append
+// to a completed value cannot overwrite a following sibling.
+func (s *Scanner) valueEnd(start, end int, evs *[]Event) {
+	path := s.path()
+	raw := s.buf[start:end:end]
+	var text string
+	if raw[0] == '"' {
+		text = string(s.text)
+		if len(text) > s.emitted {
+			*evs = append(*evs, Event{Path: path, Kind: StringChunk, Text: text[s.emitted:]})
+		}
+		*evs = append(*evs, Event{Path: path, Kind: StringEnd, Text: text})
+	}
+	*evs = append(*evs, Event{Path: path, Kind: ValueEnd, Text: text, Raw: raw})
+	s.advance()
 }
 
 // advance moves the innermost frame past a completed child value.

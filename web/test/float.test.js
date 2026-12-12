@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { compute, panelBoundary } from './float.js'
+import { compute, panelBoundary } from '../static/js/float.js'
 
 const rect = (left, top, width, height) => ({ left, top, width, height, right: left + width, bottom: top + height })
 const viewport = rect(0, 0, 800, 600)

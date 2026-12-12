@@ -5,11 +5,9 @@
 package web
 
 import (
-	"encoding/json/jsontext"
-	"encoding/json/v2"
+	"context"
 	"net/http"
 	"net/url"
-	"strconv"
 	"strings"
 
 	"github.com/a-h/templ"
@@ -45,7 +43,8 @@ var clientStrings = []string{
 type Pages struct {
 	c      *contract.Contract
 	static *Static
-	data   map[string]any // client data without the per-request prefs
+	data   templ.Component // pre-rendered client config; preferences are per request
+	rybbit map[string]string
 	// vercelAnalytics renders the Vercel Web Analytics script, which only a
 	// Vercel deployment serves (locally it would 404 during page load).
 	vercelAnalytics bool
@@ -66,7 +65,7 @@ func WithRybbit(host, siteID string) PagesOption {
 			u.Hostname() == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" {
 			return
 		}
-		p.data["rybbit"] = map[string]string{"endpoint": u.JoinPath("api/track").String(), "siteId": id}
+		p.rybbit = map[string]string{"endpoint": u.JoinPath("api/track").String(), "siteId": id}
 	}
 }
 
@@ -79,28 +78,29 @@ func NewPages(c *contract.Contract, static *Static, opts ...PagesOption) *Pages 
 			strs[ui][key] = c.T(ui, key)
 		}
 	}
-	langs := make([]map[string]string, len(c.Languages))
-	for i, l := range c.Languages {
-		langs[i] = map[string]string{"code": l.Code, "label": l.Label, "promptName": l.PromptName}
-	}
 	fields := make([]string, len(c.Prefs.Fields))
 	for i, f := range c.Prefs.Fields {
 		fields[i] = f.Key
 	}
-	p := &Pages{c: c, static: static, data: map[string]any{
-		"strings":   strs,
-		"languages": langs,
-		"limits":    map[string]any{"maxInputChars": c.Limits.MaxInputChars, "inputWarnFraction": c.Limits.InputWarnFraction},
-		"rules":     map[string]any{"cookie": c.Prefs.Cookie, "version": c.Prefs.Version, "maxAge": c.Prefs.MaxAgeSeconds, "fields": fields},
-	}}
+	p := &Pages{c: c, static: static}
 	for _, o := range opts {
 		o(p)
 	}
+	data := map[string]any{
+		"strings":   strs,
+		"languages": c.Languages,
+		"limits":    map[string]any{"maxInputChars": c.Limits.MaxInputChars, "inputWarnFraction": c.Limits.InputWarnFraction},
+		"rules":     map[string]any{"cookie": c.Prefs.Cookie, "version": c.Prefs.Version, "maxAge": c.Prefs.MaxAgeSeconds, "fields": fields},
+	}
+	if p.rybbit != nil {
+		data["rybbit"] = p.rybbit
+	}
+	p.data = staticScript(templ.JSONScript("nt-data", data))
 	return p
 }
 
 func (p *Pages) view(pr prefs.Preferences) View {
-	return View{Prefs: pr, Contract: p.c, Static: p.static, VercelAnalytics: p.vercelAnalytics}
+	return View{Prefs: pr, Contract: p.c, Static: p.static, Data: p.data, VercelAnalytics: p.vercelAnalytics}
 }
 
 // HandlePage is GET /: the full page for the request's preferences.
@@ -109,17 +109,7 @@ func (p *Pages) HandlePage(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	v := p.view(prefs.Parse(r, p.c.Prefs).Preferences)
-	data := map[string]any{"prefs": clientPrefs(v.Prefs)}
-	for k, val := range p.data {
-		data[k] = val
-	}
-	b, err := json.Marshal(data, json.Deterministic(true), jsontext.EscapeForHTML(true))
-	if err != nil {
-		http.Error(w, "page data", http.StatusInternalServerError)
-		return
-	}
-	v.Data = string(b)
+	v := p.view(prefs.Parse(r, p.c.Prefs))
 	render(w, r, Page(v))
 }
 
@@ -150,20 +140,13 @@ func render(w http.ResponseWriter, r *http.Request, c templ.Component) {
 	}
 }
 
-func clientPrefs(pr prefs.Preferences) map[string]any {
-	return map[string]any{
-		"source": pr.Source, "target": pr.Target, "mode": pr.Mode, "uiLang": pr.UILang,
-		"recentSource": pr.RecentSource, "recentTarget": pr.RecentTarget,
-	}
-}
-
 // inputCount is the empty editor's count label.
 func (v View) inputCount() string {
-	return strings.ReplaceAll(v.T("inputCount"), "{count}", strconv.Itoa(0))
+	return strings.ReplaceAll(v.T("inputCount"), "{count}", "0")
 }
 
-// jsonScript writes a script element around JSON that was marshalled with
-// HTML escaping (no "</script" can occur).
-func jsonScript(attrs, body string) templ.Component {
-	return templ.Raw("<script " + attrs + ">" + body + "</script>")
+// staticScript renders only request-independent configuration. JSONScript
+// escapes the payload for an HTML script element before we reuse the markup.
+func staticScript(script templ.JSONScriptElement) templ.Component {
+	return templ.Raw(templ.ToGoHTML(context.Background(), script))
 }

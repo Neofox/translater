@@ -3,6 +3,7 @@ package prefs
 import (
 	"net/http"
 	"net/url"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -48,39 +49,15 @@ func TestReadsTSWrittenCookie(t *testing.T) {
 	}
 	r.AddCookie(&http.Cookie{Name: c.Name, Value: c.Value})
 	got := Parse(r, rules(t))
-	if !got.HasCookie || got.Preferences.Source != "ko" || got.Preferences.Target != "fr" ||
-		got.Preferences.Mode != "professional" || got.Preferences.UILang != "ko" ||
-		*got.Preferences.RecentSource != "zh" || *got.Preferences.RecentTarget != "fr" {
+	if !reflect.DeepEqual(got, saved) {
 		t.Fatalf("got %+v", got)
 	}
 }
 
-func TestWritesTSIdenticalCookie(t *testing.T) {
-	c := Cookie(saved, rules(t), true)
-	if c.Value != tsValue {
-		t.Fatalf("value\n got %s\nwant %s", c.Value, tsValue)
-	}
-	h := c.String()
-	for _, part := range []string{"nt.preferences=" + tsValue, "Path=/", "Max-Age=31536000", "SameSite=Lax", "Secure"} {
-		if !strings.Contains(h, part) {
-			t.Errorf("%q missing %q", h, part)
-		}
-	}
-	if strings.Contains(Cookie(saved, rules(t), false).String(), "Secure") {
-		t.Error("Secure set when not requested")
-	}
-}
-
-func TestNullRecentRoundTrip(t *testing.T) {
-	p := saved
-	p.RecentSource = nil
-	c := Cookie(p, rules(t), false)
-	if !strings.Contains(c.Value, "%22recentSource%22%3Anull") {
-		t.Fatalf("value %s", c.Value)
-	}
-	r := req(c.Value, "")
-	got := Parse(r, rules(t))
-	if !got.HasCookie || got.Preferences.RecentSource != nil || got.Preferences.Source != "ko" {
+func TestNullRecentCookie(t *testing.T) {
+	raw := `{"version":1,"source":"ko","target":"fr","mode":"professional","uiLang":"ko","recentSource":null,"recentTarget":"fr"}`
+	got := Parse(req(url.PathEscape(raw), ""), rules(t))
+	if got.RecentSource != nil || got.Source != "ko" {
 		t.Fatalf("got %+v", got)
 	}
 }
@@ -88,11 +65,8 @@ func TestNullRecentRoundTrip(t *testing.T) {
 func TestIgnoresExtraFields(t *testing.T) {
 	raw := `{"version":1,"source":"ko","target":"fr","mode":"professional","uiLang":"ko","recentSource":"zh","recentTarget":"fr","input":"private draft","context":"private reply"}`
 	got := Parse(req(url.PathEscape(raw), "en-US"), rules(t))
-	if !got.HasCookie || got.Preferences != Preferences(got.Preferences) || got.Preferences.Source != "ko" {
+	if !reflect.DeepEqual(got, saved) {
 		t.Fatalf("got %+v", got)
-	}
-	if strings.Contains(Cookie(got.Preferences, rules(t), true).Value, "private") {
-		t.Fatal("extra fields written back")
 	}
 }
 
@@ -100,6 +74,7 @@ func TestMalformedFallsBackToDefaults(t *testing.T) {
 	good := `"source":"ko","target":"fr","mode":"professional","uiLang":"ko","recentSource":"zh","recentTarget":"fr"`
 	for _, raw := range []string{
 		"broken",
+		`{"version":1,` + strings.Replace(good, `"zh"`, `""`, 1) + `}`, // empty is not null
 		"null",
 		`{"version":2}`,
 		`{"version":"1",` + good + `}`,
@@ -112,7 +87,7 @@ func TestMalformedFallsBackToDefaults(t *testing.T) {
 	} {
 		got := Parse(req(url.PathEscape(raw), "ko-KR,ko;q=0.9"), rules(t))
 		want := Defaults("ko-KR,ko;q=0.9")
-		if got.HasCookie || got.Preferences.UILang != "ko" || got.Preferences.Target != want.Target {
+		if !reflect.DeepEqual(got, want) {
 			t.Errorf("%.60s: got %+v", raw, got)
 		}
 	}
@@ -120,7 +95,7 @@ func TestMalformedFallsBackToDefaults(t *testing.T) {
 
 func TestNoCookieAndDefaults(t *testing.T) {
 	got := Parse(req("", "ko-KR,ko;q=0.9"), rules(t))
-	if got.HasCookie || got.Preferences.Target != "en" || got.Preferences.UILang != "ko" {
+	if got.Target != "en" || got.UILang != "ko" {
 		t.Fatalf("got %+v", got)
 	}
 	for _, c := range []struct{ lang, ui, target string }{

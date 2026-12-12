@@ -3,7 +3,7 @@
 // completion logic run.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { MAX_AUDIO_BYTES, PcmPlayer } from './pcm.js'
+import { MAX_AUDIO_BYTES, PcmPlayer } from '../static/js/pcm.js'
 
 function audioHarness() {
   const sources = []

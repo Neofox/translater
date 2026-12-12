@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { CHIPS, MAX_UNDO, add, canSubmit, customLabel, remove, summary } from './refine.js'
+import { CHIPS, MAX_UNDO, add, canSubmit, customLabel, remove, summary } from '../static/js/refine.js'
 
 const empty = { refinements: [], previousMain: '', stack: [] }
 const [softer, direct, shorter, playful] = Object.values(CHIPS)

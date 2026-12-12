@@ -9,8 +9,8 @@ import {
   resolveTarget,
   routingDetected,
   typedBeforeInit,
-} from './composer.js'
-import { requestKey } from './copy.js'
+} from '../static/js/composer.js'
+import { requestKey } from '../static/js/copy.js'
 
 test('debounceFor shortens only for sentence-final punctuation or emoji', () => {
   assert.equal(debounceFor('내일 봐요?', full), fast)

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { accepts, createInterpolator, graphemeEnds } from './stream.js'
+import { accepts, createInterpolator, graphemeEnds } from '../static/js/stream.js'
 
 test('only events of the current running run are accepted', () => {
   const live = { run: 'b', aborted: false, error: null }

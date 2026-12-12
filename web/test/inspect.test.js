@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { GRACE_MS, isInspectTap } from './inspect.js'
+import { GRACE_MS, isInspectTap } from '../static/js/inspect.js'
 
 const start = { x: 10, y: 10, time: 1000 }
 

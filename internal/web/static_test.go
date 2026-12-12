@@ -1,10 +1,13 @@
 package web
 
 import (
+	"bytes"
 	"encoding/json/v2"
+	"io/fs"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -28,6 +31,9 @@ func get(h http.Handler, path string) *httptest.ResponseRecorder {
 
 func TestStaticHashedImmutable(t *testing.T) {
 	s := newStatic(t)
+	if tests, err := fs.Glob(assets.FS, "static/js/*.test.js"); err != nil || len(tests) != 0 {
+		t.Fatalf("embedded test files = %v, err = %v", tests, err)
+	}
 	url := s.URL("js/app.js")
 	if !regexp.MustCompile(`^/static/js/app\.[0-9a-f]{10}\.js$`).MatchString(url) {
 		t.Fatalf("URL = %q", url)
@@ -44,12 +50,40 @@ func TestStaticHashedImmutable(t *testing.T) {
 	}
 }
 
+func TestOCRDownloadsHaveIndependentOffsets(t *testing.T) {
+	s := newStatic(t)
+	const name = "ocr/kor.traineddata.gz"
+	want, err := assets.FS.ReadFile("static/" + name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	url := s.URL(name)
+	head := httptest.NewRecorder()
+	s.ServeHTTP(head, httptest.NewRequest(http.MethodHead, url, nil))
+	if head.Body.Len() != 0 || head.Header().Get("Content-Length") != strconv.Itoa(len(want)) {
+		t.Fatal("HEAD should return the file length without the body")
+	}
+	for range 2 {
+		t.Run("download", func(t *testing.T) {
+			t.Parallel()
+			if rec := get(s, url); rec.Code != 200 || !bytes.Equal(rec.Body.Bytes(), want) {
+				t.Fatalf("GET %s returned %d, %d bytes", url, rec.Code, rec.Body.Len())
+			}
+		})
+	}
+}
+
 func TestStaticModulesMinifiedAndMapped(t *testing.T) {
 	s := newStatic(t)
 	var m struct {
 		Imports map[string]string `json:"imports"`
 	}
-	if err := json.Unmarshal([]byte(s.ImportMap()), &m); err != nil {
+	var script strings.Builder
+	if err := s.importMap.Render(t.Context(), &script); err != nil {
+		t.Fatal(err)
+	}
+	body := strings.TrimSuffix(strings.TrimPrefix(script.String(), `<script type="importmap">`), "</script>")
+	if err := json.Unmarshal([]byte(body), &m); err != nil {
 		t.Fatal(err)
 	}
 	names := []string{"adjust", "app", "composer", "context", "conversation", "copy", "dictionary", "float", "inspect", "layout", "learning", "listbox", "pcm", "prefs", "refine", "scan", "settings", "speech", "stream", "transition"}

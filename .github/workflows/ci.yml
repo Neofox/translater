@@ -64,7 +64,7 @@ jobs:
 
       # A directory argument fails on newer Node; use the glob form.
       - name: JS unit tests
-        run: node --test 'web/static/js/*.test.js'
+        run: node --test 'web/test/*.test.js'
 
       - name: Tooling typecheck and tests (e2e, perf harness, evals)
         run: |

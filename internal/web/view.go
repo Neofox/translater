@@ -1,7 +1,10 @@
 package web
 
 import (
+	"slices"
 	"strings"
+
+	"github.com/a-h/templ"
 
 	"neotranslate/internal/contract"
 	"neotranslate/internal/prefs"
@@ -14,7 +17,7 @@ type View struct {
 	Contract *contract.Contract
 	Static   *Static
 	// Data is the JSON the client modules start from (#nt-data).
-	Data string
+	Data templ.Component
 	// VercelAnalytics renders the Vercel Web Analytics script (on Vercel only).
 	VercelAnalytics bool
 }
@@ -55,13 +58,13 @@ func (v View) chips(kind string) []chip {
 	}
 	codes := append([]string(nil), fixedChips[kind]...)
 	promoted := value
-	if contains(codes, value) {
+	if slices.Contains(codes, value) {
 		promoted = ""
 		if recent != nil {
 			promoted = *recent
 		}
 	}
-	if promoted != "" && !contains(codes, promoted) {
+	if promoted != "" && !slices.Contains(codes, promoted) {
 		codes = append(codes, promoted)
 	}
 	out := make([]chip, len(codes))
@@ -73,15 +76,6 @@ func (v View) chips(kind string) []chip {
 		out[i] = chip{Code: code, Label: v.label(code), Short: short, Pressed: code == value}
 	}
 	return out
-}
-
-func contains(list []string, s string) bool {
-	for _, x := range list {
-		if x == s {
-			return true
-		}
-	}
-	return false
 }
 
 func chipTone(pressed bool) string {

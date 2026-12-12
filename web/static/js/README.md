@@ -3,7 +3,7 @@
 Plain ES modules, no framework or bundler. `app.js` is the entry and imports
 the others by unhashed path; the page's import map points those paths at the
 hashed, minified files `internal/web/static.go` serves. Tests:
-`node --test 'web/static/js/*.test.js'`.
+`node --test 'web/test/*.test.js'`.
 
 | Module        | Role                                                                                   |
 | ------------- | -------------------------------------------------------------------------------------- |

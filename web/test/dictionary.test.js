@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { nextActive, selectTab } from './dictionary.js'
+import { nextActive, selectTab } from '../static/js/dictionary.js'
 
 test('the active POS tab persists across swaps of the same run', () => {
   let state = nextActive({ run: null, active: 0 }, 'a', 3)

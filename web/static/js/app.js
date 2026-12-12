@@ -22,7 +22,8 @@ import { initRefine } from './refine.js'
 import { initSpeech } from './speech.js'
 import { initStream } from './stream.js'
 
-const data = JSON.parse(document.getElementById('nt-data').textContent)
+const readJSON = (id) => JSON.parse(document.getElementById(id).textContent)
+const data = readJSON('nt-data')
 const form = document.getElementById('translate-form')
 const ta = document.querySelector('[data-testid="input-textarea"]')
 const languageCodes = data.languages.map((l) => l.code).filter((code) => code !== 'auto')
@@ -52,7 +53,7 @@ function requestFields() {
 }
 
 const app = {
-  prefs: data.prefs,
+  prefs: readJSON('nt-prefs'),
   /** The current run: { run, key, detected (its routing language), text,
    * input (the exact textarea value sent), intent, source, target, raw,
    * main, mainReady, done, error, aborted, sourceLang, headword, rationale,

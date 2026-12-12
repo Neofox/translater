@@ -2,17 +2,18 @@ package web
 
 import (
 	"crypto/sha256"
+	"embed"
 	"encoding/hex"
-	"encoding/json/v2"
 	"fmt"
+	"io"
 	"io/fs"
 	"mime"
 	"net/http"
 	"path"
-	"slices"
 	"strconv"
 	"strings"
 
+	"github.com/a-h/templ"
 	"github.com/tdewolff/minify/v2"
 	"github.com/tdewolff/minify/v2/js"
 )
@@ -22,12 +23,14 @@ import (
 // URL of a known file is served: no directory listing, no unhashed aliases.
 //
 // Hand-written: a map lookup over embed.FS. ES modules import each other by
-// their unhashed paths; ImportMap maps those to the hashed URLs. The
+// their unhashed paths; the import map routes those to the hashed URLs. The
 // application modules are minified once at startup (tdewolff/minify): that
 // saves more than 10% of the page's gzipped script bytes.
 type Static struct {
-	byName map[string]*File // "js/app.js" -> file
-	byURL  map[string]*File // "/static/js/app.<hash>.js" -> file
+	byName    map[string]*File // "js/app.js" -> file
+	byURL     map[string]*File // "/static/js/app.<hash>.js" -> file
+	modules   []*File
+	importMap templ.Component
 }
 
 // File is one served asset.
@@ -35,44 +38,68 @@ type File struct {
 	Name        string // path below static/, e.g. "js/app.js"
 	URL         string
 	ContentType string
-	Body        []byte
+	Body        []byte // nil for OCR files streamed directly from the embedded FS
+	embedded    io.ReaderAt
+	size        int64
 }
 
 // NewStatic hashes every servable file of fsys (rooted at the static/
 // directory's parent, as web/assets.FS is).
-func NewStatic(fsys fs.FS) (*Static, error) {
+func NewStatic(fsys embed.FS) (*Static, error) {
 	s := &Static{byName: map[string]*File{}, byURL: map[string]*File{}}
 	m := minify.New()
 	m.AddFunc("js", js.Minify)
+	imports := map[string]string{}
+	buf := make([]byte, 32<<10)
 	err := fs.WalkDir(fsys, "static", func(p string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() || strings.HasSuffix(p, ".test.js") {
 			return err
 		}
-		body, err := fs.ReadFile(fsys, p)
-		if err != nil {
-			return err
-		}
 		name := strings.TrimPrefix(p, "static/")
-		if strings.HasPrefix(name, "js/") {
-			if body, err = m.Bytes("js", body); err != nil {
-				return fmt.Errorf("minify %s: %w", name, err)
-			}
-		}
-		sum := sha256.Sum256(body)
+		module := strings.HasPrefix(name, "js/")
 		ext := path.Ext(name)
-		f := &File{
-			Name:        name,
-			URL:         "/static/" + strings.TrimSuffix(name, ext) + "." + hex.EncodeToString(sum[:5]) + ext,
-			ContentType: mime.TypeByExtension(ext),
-			Body:        body,
+		f := &File{Name: name, ContentType: mime.TypeByExtension(ext)}
+		hash := sha256.New()
+		if strings.HasPrefix(name, "ocr/") {
+			// Hash the embedded models without retaining a second copy on the heap.
+			src, err := fsys.Open(p)
+			if err != nil {
+				return err
+			}
+			if f.size, err = io.CopyBuffer(hash, src, buf); err != nil {
+				return err
+			}
+			// embed.FS guarantees ReaderAt for files. Section readers give
+			// concurrent downloads independent offsets into the same bytes.
+			f.embedded = src.(io.ReaderAt)
+		} else {
+			if f.Body, err = fsys.ReadFile(p); err != nil {
+				return err
+			}
+			if module {
+				if f.Body, err = m.Bytes("js", f.Body); err != nil {
+					return fmt.Errorf("minify %s: %w", name, err)
+				}
+			}
+			f.size = int64(len(f.Body))
+			hash.Write(f.Body)
 		}
+		f.URL = "/static/" + strings.TrimSuffix(name, ext) + "." + hex.EncodeToString(hash.Sum(nil)[:5]) + ext
 		if ext == ".js" {
 			f.ContentType = "text/javascript; charset=utf-8"
+		}
+		if module {
+			s.modules = append(s.modules, f) // WalkDir visits names in lexical order.
+			imports["/"+p] = f.URL
 		}
 		s.byName[name], s.byURL[f.URL] = f, f
 		return nil
 	})
-	return s, err
+	if err != nil {
+		return nil, err
+	}
+	s.importMap = staticScript(templ.JSONScript("", map[string]any{"imports": imports}).WithType("importmap"))
+	return s, nil
 }
 
 // URL returns the hashed URL of name ("js/app.js"). An unknown name is a
@@ -88,35 +115,10 @@ func (s *Static) URL(name string) string {
 // File is the served file for name ("css/app.css"), or nil.
 func (s *Static) File(name string) *File { return s.byName[name] }
 
-// Modules lists the application ES modules (js/*.js), sorted by name.
-func (s *Static) Modules() []*File {
-	var out []*File
-	for name, f := range s.byName {
-		if strings.HasPrefix(name, "js/") {
-			out = append(out, f)
-		}
-	}
-	slices.SortFunc(out, func(a, b *File) int { return strings.Compare(a.Name, b.Name) })
-	return out
-}
-
 // Scripts lists every JavaScript file the page loads: htmx, its SSE
 // extension and the application modules.
 func (s *Static) Scripts() []*File {
-	return append([]*File{s.byName["vendor/htmx.min.js"], s.byName["vendor/hx-sse.min.js"]}, s.Modules()...)
-}
-
-// ImportMap is the JSON import map from unhashed module URLs to hashed ones.
-func (s *Static) ImportMap() string {
-	imports := map[string]string{}
-	for _, f := range s.Modules() {
-		imports["/static/"+f.Name] = f.URL
-	}
-	b, err := json.Marshal(map[string]any{"imports": imports}, json.Deterministic(true))
-	if err != nil {
-		panic(err)
-	}
-	return string(b)
+	return append([]*File{s.byName["vendor/htmx.min.js"], s.byName["vendor/hx-sse.min.js"]}, s.modules...)
 }
 
 func (s *Static) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -129,8 +131,13 @@ func (s *Static) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	h.Set("Content-Type", f.ContentType)
 	h.Set("Cache-Control", "public, max-age=31536000, immutable")
 	h.Set("X-Content-Type-Options", "nosniff")
-	h.Set("Content-Length", strconv.Itoa(len(f.Body)))
-	if r.Method != http.MethodHead {
-		_, _ = w.Write(f.Body)
+	h.Set("Content-Length", strconv.FormatInt(f.size, 10))
+	if r.Method == http.MethodHead {
+		return
 	}
+	if f.embedded != nil {
+		_, _ = io.Copy(w, io.NewSectionReader(f.embedded, 0, f.size))
+		return
+	}
+	_, _ = w.Write(f.Body)
 }

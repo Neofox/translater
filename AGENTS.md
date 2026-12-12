@@ -214,7 +214,7 @@ Go comes from your own install (`go.mod`'s `go` line is the requirement); templ 
 
 - Run locally: `OPENAI_API_KEY=… go run .` (http://localhost:3000; `PORT` overrides).
 - Generate: `make generate` (icons from lucide-static, templ output, Tailwind `app.css`); `make icons`, `make templ`, `make css` individually. Generated files are committed.
-- Check: `make check` (regenerate and fail when a committed generated file is stale), `make size` (gzip budgets of the page's scripts and stylesheet), `make test` (`go vet ./...`, `go test ./...`, `node --test 'web/static/js/*.test.js'`).
+- Check: `make check` (regenerate and fail when a committed generated file is stale), `make size` (gzip budgets of the page's scripts and stylesheet), `make test` (`go vet ./...`, `go test ./...`, `node --test 'web/test/*.test.js'`).
 - Tooling: `npm run typecheck` (e2e and evals), `npm test` (perf-harness unit tests), `npm run format` / `npm run format:write` (prettier).
 - Golden request bodies: `go test ./internal/prompt -update` rewrites `shared/translation/fixtures` from `BuildRequest`. Only for a deliberate prompt/schema change, together with a `cacheVersion` bump in `shared/translation/meta.json`; never to make a refactor pass. After editing anything in `shared/translation/`, run `go test ./...`; the embed picks up the files directly.
 - Browser tests: `npx playwright install chromium webkit` once, then `npm run e2e -- --grep @core` (one tag or spec at a time). Replay a failed run with `npx playwright show-report test-results/e2e-report`.

@@ -6,10 +6,60 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 	"unicode/utf8"
 )
+
+// String renders the path as in `alternatives[0].note`.
+func (p Path) String() string {
+	var b strings.Builder
+	for i, s := range p {
+		switch {
+		case s.IsIndex:
+			b.WriteString("[" + strconv.Itoa(s.Index) + "]")
+		case i > 0:
+			b.WriteString("." + s.Key)
+		default:
+			b.WriteString(s.Key)
+		}
+	}
+	return b.String()
+}
+
+func (k Kind) String() string {
+	switch k {
+	case StringChunk:
+		return "StringChunk"
+	case StringEnd:
+		return "StringEnd"
+	case ValueEnd:
+		return "ValueEnd"
+	}
+	return "Kind(" + strconv.Itoa(int(k)) + ")"
+}
+
+func TestCompletedValueRemainsStable(t *testing.T) {
+	s := New()
+	events, err := s.Feed(`["one",`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	first := events[len(events)-1].Raw
+	// Appending to a raw value must not overwrite the comma in the document.
+	extended := append(first, '!')
+	rest := `"` + strings.Repeat("한", 1024) + `"]`
+	if _, err := s.Feed(rest); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if string(extended) != `"one"!` || string(first) != `"one"` || string(s.Bytes()) != `["one",`+rest {
+		t.Fatal("the completed value and the document affected each other")
+	}
+}
 
 // feedAll feeds the parts in order, then closes. It returns every event and
 // the first error (from Feed or Close).

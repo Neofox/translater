@@ -6,7 +6,6 @@
 @import 'tailwindcss' source(none);
 @source '../../../internal/web/**/*.templ';
 @source '../js/**/*.js';
-@source not '../js/**/*.test.js';
 /* `transform` is a style property float.js and adjust.js write, never a
    class: keep the scanner from emitting an unused utility for it. */
 @source not inline('transform');

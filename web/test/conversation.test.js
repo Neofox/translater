@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { changes } from './conversation.js'
+import { changes } from '../static/js/conversation.js'
 
 function changedText(original, revised) {
   const sides = changes(original, revised)

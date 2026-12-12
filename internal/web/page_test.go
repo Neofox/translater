@@ -8,7 +8,6 @@ import (
 	"testing"
 
 	"neotranslate/internal/contract"
-	"neotranslate/internal/prefs"
 )
 
 func newPages(t *testing.T) (*Pages, *contract.Contract) {
@@ -20,13 +19,14 @@ func newPages(t *testing.T) (*Pages, *contract.Contract) {
 	return NewPages(c, newStatic(t)), c
 }
 
-func sp(s string) *string { return &s }
+func addPrefs(req *http.Request, raw string) {
+	req.AddCookie(&http.Cookie{Name: "nt.preferences", Value: url.PathEscape(raw)})
+}
 
 func TestPageRendersFromCookie(t *testing.T) {
-	p, c := newPages(t)
+	p, _ := newPages(t)
 	req := httptest.NewRequest(http.MethodGet, "/", nil)
-	saved := prefs.Preferences{Source: "auto", Target: "fr", Mode: "professional", UILang: "ko", RecentSource: nil, RecentTarget: sp("fr")}
-	req.AddCookie(prefs.Cookie(saved, c.Prefs, false))
+	addPrefs(req, `{"version":1,"source":"auto","target":"fr","mode":"professional","uiLang":"ko","recentSource":null,"recentTarget":"fr","input":"private draft"}`)
 	rec := httptest.NewRecorder()
 	p.HandlePage(rec, req)
 	body := rec.Body.String()
@@ -43,7 +43,7 @@ func TestPageRendersFromCookie(t *testing.T) {
 		`aria-pressed="true" class="cursor-pointer rounded px-2 py-0.5 font-semibold tracking-wide transition bg-accent text-bg shadow-sm">한<`,
 		`data-testid="input-textarea"`,
 		`placeholder="입력하거나 붙여넣으세요"`,
-		`"prefs":{"mode":"professional","recentSource":null,"recentTarget":"fr","source":"auto","target":"fr","uiLang":"ko"}`,
+		`{"source":"auto","target":"fr","mode":"professional","uiLang":"ko","recentSource":null,"recentTarget":"fr"}`,
 		`<input type="hidden" name="analyticsSessionId"><input type="hidden" name="supersedesRunId"><input type="hidden" name="inputRevision"><input type="hidden" name="trigger"></form>`,
 	} {
 		if !strings.Contains(body, want) {
@@ -51,6 +51,9 @@ func TestPageRendersFromCookie(t *testing.T) {
 		}
 	}
 	// The textarea is in no form (runs copy its text into #translate-form).
+	if strings.Contains(body, "private draft") {
+		t.Fatal("page leaked an unknown cookie field")
+	}
 	if strings.Contains(body, `name="text"></textarea>`) || strings.Contains(body, `<textarea name`) {
 		t.Error("textarea must not be a form field")
 	}

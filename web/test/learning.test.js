@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { activate, forSource, mainSegments, mirrorSegments, reconcile, selectChunk } from './learning.js'
+import { activate, forSource, mainSegments, mirrorSegments, reconcile, selectChunk } from '../static/js/learning.js'
 
 test('learning follows a source edited only in its surrounding whitespace', () => {
   const chunk = { s: 0, e: 2, src: [[3, 5]], g: [[1, 2]] }
