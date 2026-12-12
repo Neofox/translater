@@ -14,6 +14,7 @@ import (
 
 	"neotranslate/internal/contract"
 	"neotranslate/internal/jsonstream"
+	"neotranslate/internal/jstext"
 	"neotranslate/internal/learning"
 	"neotranslate/internal/prompt"
 	"neotranslate/internal/web"
@@ -113,17 +114,15 @@ func (p *processor) start() bool {
 	return p.wordMeta()
 }
 
-// end settles the last alternative, sends the learning rows and ranges and
-// renders the complete dictionary without skeletons; it precedes nt-done.
+// end sends nt-done only after all remaining partials have reached the client.
 func (p *processor) end() bool {
 	if !p.settleAlternative() || !p.learning() {
 		return false
 	}
-	if p.meta == nil {
-		return true
+	if p.meta != nil {
+		p.meta.Streaming = false
 	}
-	p.meta.Streaming = false
-	return p.wordMeta()
+	return p.wordMeta() && p.out.event(evDone, runPayload{Run: p.run})
 }
 
 // wordMeta re-renders the dictionary into #word-meta. A morph keeps the
@@ -239,7 +238,7 @@ func (p *processor) handle(ev jsonstream.Event) bool {
 					return p.out.event(evHeadword, textPayload{Run: p.run, Text: ev.Text})
 				}
 			case p.f.main:
-				p.main, p.mainDone = prompt.JSTrim(ev.Text), true
+				p.main, p.mainDone = jstext.Trim(ev.Text), true
 				ok := p.out.event(evMainReady, readyPayload{Run: p.run, Main: p.main})
 				p.prepare()
 				return ok

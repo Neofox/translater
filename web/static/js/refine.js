@@ -102,12 +102,6 @@ export function initRefine(app, form, restore, relabel) {
 
   app.refinements = () => state.refinements
 
-  /** A complete, current sentence result that refinements may act on. */
-  const ready = () => {
-    const live = app.live
-    return Boolean(live?.done && !live.error && !app.pending && live.key === app.currentKey())
-  }
-
   function sync() {
     const live = app.live
     const show = live?.intent === 'sentence' && !live.error?.input
@@ -122,7 +116,7 @@ export function initRefine(app, form, restore, relabel) {
       error = null
       inFlight = false
     }
-    const ok = ready()
+    const ok = Boolean(app.completed())
     const r = state.refinements
     const cap = r.length >= MAX_REFINEMENTS
     const custom = r.find(isCustom)
@@ -158,8 +152,8 @@ export function initRefine(app, form, restore, relabel) {
 
   /** Apply `fn` (add/remove) to the current result and re-run now. */
   function change(fn, arg) {
-    const live = app.live
-    if (!ready()) return false
+    const live = app.completed()
+    if (!live) return false
     const { refinements, previousMain } = state
     // The snapshot keeps idle rows: no voice survives into it.
     app.stopSpeech()

@@ -16,7 +16,6 @@ package translate
 import (
 	"context"
 	"errors"
-	"mime"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -30,15 +29,14 @@ import (
 
 	"neotranslate/internal/config"
 	"neotranslate/internal/contract"
+	"neotranslate/internal/jstext"
 	"neotranslate/internal/llm"
+	"neotranslate/internal/postform"
 	"neotranslate/internal/prompt"
 	"neotranslate/internal/telemetry"
 )
 
-const (
-	cacheSize    = 50
-	maxBodyBytes = 64 << 10 // far above the input limits (≈ 4000+1000+3×200+4000 UTF-16 units)
-)
+const cacheSize = 50
 
 // runID is the client's run UUID, echoed in every event.
 var runID = regexp.MustCompile(`^[A-Za-z0-9-]{1,64}$`)
@@ -126,34 +124,35 @@ func (s *Server) HandleTranslate(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
-	if s.cfgErr != nil {
-		s.failStream(w, run, in, raw, llm.KindConfiguration)
-		return
-	}
 	key := prompt.CacheKey(in, s.c.CacheVersion, s.cfg.Label())
 	cached, hit := s.cache.Get(key)
 	var body []byte
-	if !hit {
+	if s.cfgErr == nil && !hit {
 		if body, err = prompt.BuildRequest(s.c, in, s.cfg); err != nil {
 			http.Error(w, "translation request could not be built", http.StatusInternalServerError)
 			return
 		}
 	}
 
-	h := w.Header()
-	h.Set("Content-Type", "text/event-stream")
-	h.Set("Cache-Control", "no-cache, no-transform")
-	h.Set("X-Accel-Buffering", "no")
-	w.WriteHeader(http.StatusOK)
 	out := newSSEWriter(w)
 	p := newProcessor(out, s.c, run, in, raw)
 	p.onPrepare = s.onPrepare
 	if !p.start() {
 		return
 	}
+	var outcome llm.Kind
+	fail := func(kind llm.Kind) {
+		outcome = kind
+		msgKey := errorKeys[kind]
+		out.event(evError, errorPayload{Run: run, Kind: string(kind), Key: msgKey, Message: s.c.T(in.UILang, msgKey)})
+	}
+	if s.cfgErr != nil {
+		fail(llm.KindConfiguration)
+		return
+	}
 	if hit {
-		if p.feed(cached) == nil && p.end() {
-			out.event(evDone, runPayload{Run: run})
+		if p.feed(cached) == nil {
+			p.end()
 		}
 		return
 	}
@@ -167,7 +166,6 @@ func (s *Server) HandleTranslate(w http.ResponseWriter, r *http.Request) {
 	// It records only a classified failure kind; a run whose client left
 	// ends without one, as the AI SDK's onAbort does.
 	var usage llm.Usage
-	var outcome llm.Kind
 	var gen *telemetry.Generation
 	if s.tracer != nil {
 		gen = s.tracer.StartGeneration(ctx, telemetry.NewRuntimeContext(in, s.cfg, s.c.CacheVersion, analytics))
@@ -176,10 +174,6 @@ func (s *Server) HandleTranslate(w http.ResponseWriter, r *http.Request) {
 		cancel()
 		gen.End(usage, outcome)
 	}()
-	fail := func(kind llm.Kind) {
-		outcome = kind
-		out.event(evError, errorPayload{Run: run, Kind: string(kind), Key: errorKeys[kind], Message: s.c.T(in.UILang, errorKeys[kind])})
-	}
 	for delta, err := range s.llm.StreamText(ctx, body, &usage) {
 		if err != nil {
 			if ctx.Err() != nil || errors.Is(err, context.Canceled) {
@@ -206,22 +200,7 @@ func (s *Server) HandleTranslate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.cache.Add(key, doc)
-	if p.end() {
-		out.event(evDone, runPayload{Run: run})
-	}
-}
-
-// failStream answers a valid request with the skeleton and one nt-error.
-func (s *Server) failStream(w http.ResponseWriter, run string, in prompt.TranslateInput, raw string, kind llm.Kind) {
-	h := w.Header()
-	h.Set("Content-Type", "text/event-stream")
-	h.Set("Cache-Control", "no-cache, no-transform")
-	h.Set("X-Accel-Buffering", "no")
-	w.WriteHeader(http.StatusOK)
-	out := newSSEWriter(w)
-	if newProcessor(out, s.c, run, in, raw).start() {
-		out.event(evError, errorPayload{Run: run, Kind: string(kind), Key: errorKeys[kind], Message: s.c.T(in.UILang, errorKeys[kind])})
-	}
+	p.end()
 }
 
 // errBadForm is a content-free parse failure.
@@ -237,14 +216,7 @@ var errBadForm = errors.New("invalid translation input: malformed form")
 // String.prototype.trim semantics.
 func (s *Server) parse(w http.ResponseWriter, r *http.Request) (string, prompt.TranslateInput, string, telemetry.Analytics, error) {
 	var none telemetry.Analytics
-	r.Body = http.MaxBytesReader(w, r.Body, maxBodyBytes)
-	var err error
-	if mt, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type")); mt == "multipart/form-data" {
-		err = r.ParseMultipartForm(maxBodyBytes)
-	} else {
-		err = r.ParseForm()
-	}
-	if err != nil {
+	if err := postform.Parse(w, r); err != nil {
 		return "", prompt.TranslateInput{}, "", none, errBadForm
 	}
 	form := r.PostForm
@@ -268,7 +240,7 @@ func (s *Server) parse(w http.ResponseWriter, r *http.Request) (string, prompt.T
 	}
 	raw := strings.ReplaceAll(form.Get("text"), "\r\n", "\n")
 	in := prompt.TranslateInput{
-		Text:         prompt.JSTrim(raw),
+		Text:         jstext.Trim(raw),
 		Source:       form.Get("source"),
 		Target:       form.Get("target"),
 		Mode:         form.Get("mode"),

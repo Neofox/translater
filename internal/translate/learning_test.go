@@ -9,6 +9,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"unicode/utf16"
 )
 
 type learningEvent struct {
@@ -159,25 +160,13 @@ func TestLearningNormalizesCRLF(t *testing.T) {
 	if st := e.stats(t); st.Requests != 1 {
 		t.Errorf("upstream requests = %d, want 1 (CRLF is the same prompt text and cache key)", st.Requests)
 	}
-	second := utf16Len(lines[0]) + 1
+	second := len(utf16.Encode([]rune(lines[0]))) + 1
 	if len(lf.Chunks) != 2 || lf.Chunks[1].S != second {
 		t.Fatalf("LF chunks %v, want the second at %d", spans(lf), second)
 	}
 	if !slices.Equal(spans(crlf), spans(lf)) || !slices.Equal(crlf.Chunks[1].G, lf.Chunks[1].G) {
 		t.Errorf("CRLF ranges %v, LF ranges %v", spans(crlf), spans(lf))
 	}
-}
-
-func utf16Len(s string) int {
-	n := 0
-	for _, r := range s {
-		if r >= 0x10000 {
-			n += 2
-		} else {
-			n++
-		}
-	}
-	return n
 }
 
 // No learning without resolvable phrases, and never for a word.

@@ -81,13 +81,12 @@ export function initCopy(app) {
   const alternatives = () =>
     document.querySelectorAll('#alternatives [data-testid="copy-button"], #alternatives [data-testid="listen-button"]')
 
-  /** Enable controls only for the complete, current, error-free result. */
+  /** Only main Copy is available while details are streaming. */
   function updateActions() {
-    const live = app.live
     const key = app.currentKey()
-    const text = copyableMain(live, key)
+    const text = copyableMain(app.live, key)
     mainCopy.disabled = !text
-    const whole = Boolean(live?.done && !live.error && live.key === key && !app.pending)
+    const whole = app.completed(key)
     mainListen.disabled = !(whole && text)
     for (const button of alternatives()) button.disabled = !whole
   }

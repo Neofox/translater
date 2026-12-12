@@ -85,6 +85,11 @@ type sseWriter struct {
 }
 
 func newSSEWriter(w http.ResponseWriter) *sseWriter {
+	h := w.Header()
+	h.Set("Content-Type", "text/event-stream")
+	h.Set("Cache-Control", "no-cache, no-transform")
+	h.Set("X-Accel-Buffering", "no")
+	w.WriteHeader(http.StatusOK)
 	rc := http.NewResponseController(w)
 	return &sseWriter{w: w, flush: rc.Flush}
 }

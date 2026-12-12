@@ -5,7 +5,6 @@ import (
 	"encoding/json/v2"
 	"errors"
 	"io"
-	"mime"
 	"net/http"
 	"strconv"
 	"strings"
@@ -15,6 +14,7 @@ import (
 	"github.com/openai/openai-go/v3"
 
 	"neotranslate/internal/llm"
+	"neotranslate/internal/postform"
 )
 
 const (
@@ -22,8 +22,7 @@ const (
 	// speech response.
 	Timeout = 90 * time.Second
 	// writeSize is the PCM written (and flushed) per Write.
-	writeSize    = 32768
-	maxFormBytes = 64 << 10
+	writeSize = 32768
 )
 
 var messages = map[string][2]string{ // uiLang → {failed, configuration}
@@ -135,21 +134,16 @@ func (h *handler) synthesize(ctx context.Context, in Input) ([]byte, int, error)
 // parse reads the form and returns the input and the uiLang for messages
 // ("en" unless the request asked for "ko").
 func parse(w http.ResponseWriter, r *http.Request) (Input, string, error) {
-	r.Body = http.MaxBytesReader(w, r.Body, maxFormBytes)
-	var err error
-	if mt, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type")); mt == "multipart/form-data" {
-		err = r.ParseMultipartForm(maxFormBytes)
-	} else {
-		err = r.ParseForm()
-	}
+	err := postform.Parse(w, r)
+	uiLang := r.PostForm.Get("uiLang")
 	ui := "en"
-	if r.PostForm.Get("uiLang") == "ko" {
+	if uiLang == "ko" {
 		ui = "ko"
 	}
 	if err != nil {
 		return Input{}, ui, errInput
 	}
-	text, language, uiLang := r.PostForm.Get("text"), r.PostForm.Get("language"), r.PostForm.Get("uiLang")
+	text, language := r.PostForm.Get("text"), r.PostForm.Get("language")
 	if !utf8.ValidString(text) || !utf8.ValidString(language) || !utf8.ValidString(uiLang) {
 		return Input{}, ui, errInput
 	}

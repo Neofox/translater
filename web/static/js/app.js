@@ -25,7 +25,7 @@ import { initStream } from './stream.js'
 const data = JSON.parse(document.getElementById('nt-data').textContent)
 const form = document.getElementById('translate-form')
 const ta = document.querySelector('[data-testid="input-textarea"]')
-const VALID_DETECTED = ['en', 'ko', 'ja', 'fr', 'es', 'zh']
+const languageCodes = data.languages.map((l) => l.code).filter((code) => code !== 'auto')
 const REGISTER = { friends: '반말', casual: '해요체', professional: '존댓말' }
 
 let composer, stream, copy, prefs, dictionary, speech
@@ -40,6 +40,16 @@ const analyticsSessionId = crypto.randomUUID()
 let inputRevision = ta.value.trim() ? 1 : 0
 let revisedText = ta.value
 let supersededRun = null
+
+// Use the same snapshot for the form and its identity. Refinements have
+// repeated inputs and are filled separately by refine.js.
+function requestFields() {
+  const { source, mode, uiLang } = app.prefs
+  return {
+    text: ta.value, source, target: app.translationTarget(), mode, uiLang,
+    intent: app.intent(), context: app.context(), audience: app.audience(),
+  }
+}
 
 const app = {
   prefs: data.prefs,
@@ -62,7 +72,7 @@ const app = {
     const trimmed = ta.value.trim()
     if (!trimmed) return null
     const live = app.live
-    if (live && live.text === trimmed && live.source === 'auto' && VALID_DETECTED.includes(live.sourceLang))
+    if (live?.text === trimmed && live.source === 'auto' && languageCodes.includes(live.sourceLang))
       return live.sourceLang
     if (modelDetected?.text === trimmed) return modelDetected.lang
     return detectLanguage(trimmed)
@@ -74,13 +84,14 @@ const app = {
     const detected = flipGuard === ta.value.trim() ? null : app.routingDetected()
     return resolveTarget({ source, target, detected })
   },
-  currentKey() {
-    const { source, mode, uiLang } = app.prefs
-    return requestKey({
-      text: ta.value, source, target: app.translationTarget(), mode,
-      context: app.context(), refinements: app.refinements(), uiLang,
-      intent: app.intent(), audience: app.audience(),
-    })
+  currentKey(fields = requestFields()) {
+    return requestKey({ ...fields, refinements: app.refinements() })
+  },
+  /** Whole-result actions wait for completion. Main Copy can use mainReady earlier. */
+  completed(key) {
+    const live = app.live
+    if (!live?.done || app.pending || live.error || live.aborted) return null
+    return live.key === (key ?? app.currentKey()) ? live : null
   },
 
   /** Auto source: keep the target away from the detected language. */
@@ -95,8 +106,10 @@ const app = {
   abort() {
     if (!app.pending) return
     app.pending = false
-    if (app.live) supersededRun = app.live.run
-    if (app.live) app.live.aborted = true
+    if (app.live) {
+      supersededRun = app.live.run
+      app.live.aborted = true
+    }
     htmx.trigger(form, 'htmx:abort')
     stream.stop()
   },
@@ -140,17 +153,15 @@ const app = {
 
   /** Start a run now; `trigger` says why (debounce, paste, blur, force…). */
   run(trigger = 'force') {
-    const text = ta.value
-    const trimmed = text.trim()
+    const trimmed = ta.value.trim()
     if (!trimmed) return
     app.abort()
     speech.reset()
     composer.clearTimer()
-    const { source, mode, uiLang } = app.prefs
-    const target = app.translationTarget()
-    const intent = app.intent()
+    const fields = requestFields()
+    const { text, source, target, mode, intent } = fields
     const live = {
-      run: crypto.randomUUID(), key: app.currentKey(), detected: app.routingDetected(),
+      run: crypto.randomUUID(), key: app.currentKey(fields), detected: app.routingDetected(),
       text: trimmed, input: text, intent, source, target,
       raw: '', main: undefined, mainReady: false, done: false, error: null, aborted: false,
       sourceLang: null, headword: '', rationale: '', formality: '',
@@ -168,8 +179,7 @@ const app = {
     }
     // The server trims the prompt text; learning ranges use the raw value.
     const values = {
-      run: live.run, text, source, target, mode, intent, uiLang,
-      context: app.context(), audience: app.audience(),
+      ...fields, run: live.run,
       analyticsSessionId, supersedesRunId: supersededRun ?? '', inputRevision, trigger,
     }
     supersededRun = null
@@ -189,9 +199,8 @@ const app = {
 
   /** The model named the source language of the current run. */
   sourceReported(live) {
-    if (live.source !== 'auto' || !VALID_DETECTED.includes(live.sourceLang)) return
-    const same = modelDetected?.text === live.text && modelDetected.lang === live.sourceLang
-    if (!same) modelDetected = { text: live.text, lang: live.sourceLang }
+    if (live.source !== 'auto' || !languageCodes.includes(live.sourceLang)) return
+    modelDetected = { text: live.text, lang: live.sourceLang }
     prefs.syncDetected()
   },
 
@@ -199,7 +208,7 @@ const app = {
   sourceDone(live) {
     if (live.source !== 'auto' || app.prefs.source !== 'auto' || live.text !== ta.value.trim()) return
     const reported = live.sourceLang
-    if (!VALID_DETECTED.includes(reported) || reported !== app.prefs.target || flipGuard === live.text) return
+    if (!languageCodes.includes(reported) || reported !== app.prefs.target || flipGuard === live.text) return
     flipGuard = live.text
     prefs.set('target', fallbackTargetFor(reported))
   },
@@ -241,8 +250,7 @@ function updateCount() {
 document.querySelector('.swap-button')?.addEventListener('click', () => {
   const { source, target } = app.prefs
   const from = source === 'auto' ? (app.detected() ?? 'en') : source
-  const live = app.live
-  const main = live?.done && !live.error && live.key === app.currentKey() ? live.main : null
+  const main = app.completed()?.main
   if (main) {
     composer.replaceText(main, false)
     prefs.set('source', 'auto')
@@ -265,7 +273,7 @@ document.addEventListener('click', (event) => {
 app.layout = initLayout(document.querySelector('.translator-panels'))
 stream = initStream(app, form)
 copy = initCopy(app)
-speech = initSpeech(app, data.languages.map((l) => l.code))
+speech = initSpeech(app, languageCodes)
 prefs = initPrefs(app, data)
 composer = initComposer(app, ta)
 app.refine = initRefine(app, form, stream.restore, (root) => prefs.applyStrings(root))

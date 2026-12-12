@@ -141,11 +141,7 @@ export function initLearning(app) {
   // restored when the surface closes.
   let saved = null
 
-  /** The current, finished, error-free result: learning can open. */
-  const canOpen = () => {
-    const live = app.live
-    return Boolean(live?.done && !app.pending && !live.error && live.raw && live.key === app.currentKey())
-  }
+  const canOpen = () => Boolean(app.completed()?.raw)
   /** The current sentence's learning, while the source is the text its
    * ranges were computed on, up to surrounding whitespace (forSource). The
    * moved ranges are kept per source value, so an unchanged edit gives the

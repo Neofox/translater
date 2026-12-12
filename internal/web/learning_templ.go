@@ -12,8 +12,8 @@ import templruntime "github.com/a-h/templ/runtime"
 import (
 	"strconv"
 
+	"neotranslate/internal/jstext"
 	"neotranslate/internal/learning"
-	"neotranslate/internal/prompt"
 )
 
 // LearningRowsView is one sentence result's phrase breakdown: the chunks
@@ -43,10 +43,10 @@ func (v LearningRowsView) facts(c learning.Chunk) []learningFact {
 		{"omissions", c.Omissions, ""},
 	}
 	// The row above the detail already shows the phrase and its gloss.
-	seen := map[string]bool{prompt.JSTrim(chunkGloss(c)): true}
+	seen := map[string]bool{jstext.Trim(chunkGloss(c)): true}
 	var out []learningFact
 	for _, f := range all {
-		value := prompt.JSTrim(f.value)
+		value := jstext.Trim(f.value)
 		if value != "" && !seen[value] {
 			out = append(out, f)
 			seen[value] = true

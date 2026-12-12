@@ -348,7 +348,7 @@ export function initStream(app, form) {
       })
       app.sourceDone(live)
     },
-    'nt-error'(live, d) {
+    'nt-error'(_, d) {
       app.pending = false
       showError({ key: d.key, message: d.message })
     },
@@ -400,5 +400,5 @@ export function initStream(app, form) {
     if (!document.hidden) reveal()
   })
 
-  return { start, clear, stop, restore, showError, renderError, renderState, renderExplanation }
+  return { start, clear, stop, restore, showError, renderError }
 }

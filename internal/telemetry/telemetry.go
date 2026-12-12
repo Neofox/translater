@@ -27,7 +27,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-	"unicode/utf16"
 
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/codes"
@@ -37,6 +36,7 @@ import (
 	"go.opentelemetry.io/otel/trace"
 
 	"neotranslate/internal/config"
+	"neotranslate/internal/jstext"
 	"neotranslate/internal/llm"
 	"neotranslate/internal/prompt"
 )
@@ -176,7 +176,7 @@ func NewRuntimeContext(in prompt.TranslateInput, cfg config.Translate, promptVer
 		HasContext:         in.Context != "",
 		RefinementCount:    len(in.Refinements),
 		RequestKind:        kind,
-		InputLengthBucket:  LengthBucket(utf16Len(in.Text)),
+		InputLengthBucket:  LengthBucket(jstext.Len(in.Text)),
 		IsPolish:           in.Source == in.Target,
 		PromptVersion:      promptVersion,
 		RequestedModel:     cfg.Model,
@@ -205,16 +205,6 @@ func LengthBucket(n int) string {
 		return "501-2000"
 	}
 	return "2001+"
-}
-
-// utf16Len is JS String.prototype.length (UTF-16 code units) of the text as
-// posted.
-func utf16Len(s string) int {
-	n := 0
-	for _, r := range s {
-		n += utf16.RuneLen(r)
-	}
-	return n
 }
 
 func (rc RuntimeContext) attributes() []attribute.KeyValue {

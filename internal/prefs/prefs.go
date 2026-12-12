@@ -13,9 +13,9 @@ import (
 	"slices"
 	"strconv"
 	"strings"
-	"unicode/utf16"
 
 	"neotranslate/internal/contract"
+	"neotranslate/internal/jstext"
 )
 
 // Preferences are the saved UI preferences.
@@ -54,7 +54,7 @@ func Parse(r *http.Request, rules contract.PrefRules) Snapshot {
 		return fallback
 	}
 	raw, err := url.PathUnescape(c.Value)
-	if err != nil || raw == "" || len(utf16.Encode([]rune(raw))) > rules.MaxCookieLength {
+	if err != nil || raw == "" || jstext.Len(raw) > rules.MaxCookieLength {
 		return fallback
 	}
 	var obj map[string]any

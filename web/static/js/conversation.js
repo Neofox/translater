@@ -83,14 +83,7 @@ export function initConversation(app, composer, prefs, stream, ta) {
     message = null,
     compared = null
   let text = ta.value.trim()
-  const ready = () =>
-    Boolean(
-      app.live?.done &&
-      app.live.main &&
-      !app.pending &&
-      !app.live.error &&
-      app.live.key === app.currentKey(),
-    )
+  const ready = () => Boolean(app.completed()?.main)
   const polishing = () => app.prefs.source === app.prefs.target
   const sourceLang = (live) =>
     live.source === 'auto'

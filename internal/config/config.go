@@ -1,4 +1,4 @@
-// Package config resolves the translation model settings from the environment.
+// Package config validates model IDs and resolves translation settings.
 package config
 
 import (
@@ -19,6 +19,9 @@ var (
 	serviceTiers     = []string{"default", "fast"}
 	modelID          = regexp.MustCompile(`(?i)^[a-z0-9][a-z0-9._-]*$`)
 )
+
+// ValidModelID accepts one unprefixed model ID for translation or speech.
+func ValidModelID(id string) bool { return modelID.MatchString(id) }
 
 // Translate is the model-facing configuration.
 type Translate struct {
@@ -41,7 +44,7 @@ func LoadTranslate(getenv func(string) string) (Translate, error) {
 	if model == "" {
 		model = def
 	}
-	if !modelID.MatchString(model) {
+	if !ValidModelID(model) {
 		return Translate{}, fmt.Errorf("%w: TRANSLATE_MODEL must be one exact OpenAI model id", ErrConfiguration)
 	}
 	reasoning, err := oneOf(getenv, "TRANSLATE_REASONING", reasoningEfforts, "none")

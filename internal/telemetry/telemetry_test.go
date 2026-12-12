@@ -70,7 +70,7 @@ var safeContextKeys = []string{
 func attrMap(s sdktrace.ReadOnlySpan) map[string]string {
 	out := map[string]string{}
 	for _, kv := range s.Attributes() {
-		out[string(kv.Key)] = kv.Value.Emit()
+		out[string(kv.Key)] = kv.Value.String()
 	}
 	return out
 }
@@ -207,10 +207,10 @@ func TestNoContentInSpans(t *testing.T) {
 	for _, s := range exp.GetSpans().Snapshots() {
 		var all []string
 		for _, kv := range s.Attributes() {
-			all = append(all, string(kv.Key), kv.Value.Emit())
+			all = append(all, string(kv.Key), kv.Value.String())
 		}
 		for _, kv := range s.Resource().Attributes() {
-			all = append(all, string(kv.Key), kv.Value.Emit())
+			all = append(all, string(kv.Key), kv.Value.String())
 		}
 		for _, ev := range s.Events() {
 			all = append(all, ev.Name)

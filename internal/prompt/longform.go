@@ -3,6 +3,8 @@ package prompt
 import (
 	"regexp"
 	"strings"
+
+	"neotranslate/internal/jstext"
 )
 
 // jsSpace is JavaScript's \s (RE2's \s is ASCII only): \t \n \v \f \r,
@@ -18,11 +20,11 @@ var sentenceBreak = regexp.MustCompile(`[.!?。！？…]['")\]]?[` + jsSpace + 
 // (one is tolerated for "Mr. Smith" or "wait... what"). Alternatives only
 // make sense for short single-sentence input, so the result hides them.
 func IsLongForm(text string) bool {
-	trimmed := JSTrim(text)
+	trimmed := jstext.Trim(text)
 	switch {
 	case trimmed == "":
 		return false
-	case strings.Contains(trimmed, "\n"), utf16Len(trimmed) > 200:
+	case strings.Contains(trimmed, "\n"), jstext.Len(trimmed) > 200:
 		return true
 	}
 	return len(sentenceBreak.FindAllStringIndex(trimmed, 2)) >= 2

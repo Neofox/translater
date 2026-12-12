@@ -775,12 +775,16 @@ func TestInvalidInput400(t *testing.T) {
 		"bad uiLang":        form("hi", "uiLang", "fr"),
 		"missing run":       form("hi", "run", "\x00delete"),
 		"bad run":           form("hi", "run", "<x>"),
+		"oversized body":    form("hi", "extra", strings.Repeat("x", 64<<10)),
 		"invalid UTF-8":     form("hi \xff there"),
 		"invalid UTF-8 ctx": form("hi", "context", "\xc3"),
 	}
 	refs := form("hi")
 	refs["refinements"] = []string{"a", "b", "c", "d"}
 	cases["too many refinements"] = refs
+	mixed := form("hi")
+	mixed["refinements"] = []string{"valid", "\xff"}
+	cases["invalid UTF-8 in repeated field"] = mixed
 	longRef := form("hi")
 	longRef["refinements"] = []string{strings.Repeat("r", e.c.Limits.MaxRefinementChars+1)}
 	cases["refinement too long"] = longRef
@@ -949,7 +953,6 @@ func TestAlternativeSkeletonThenRow(t *testing.T) {
 	if !p.end() {
 		t.Fatal("end")
 	}
-	b.WriteString("event: " + evDone + "\ndata: {}\n\n")
 	if want := []string{"skeleton", "row:one"}; !slices.Equal(probe, want) {
 		t.Errorf("after item 0 completed: %q, want %q", probe, want)
 	}

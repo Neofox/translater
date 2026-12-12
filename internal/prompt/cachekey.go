@@ -4,6 +4,8 @@ import (
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"strings"
+
+	"neotranslate/internal/jstext"
 )
 
 // CacheKey identifies a translation result in the server LRU: text and
@@ -12,20 +14,17 @@ import (
 // config.Translate.Label() (model, reasoning, tier). A JSON array keeps
 // field boundaries unforgeable.
 func CacheKey(in TranslateInput, cacheVersion, configLabel string) string {
-	isWord := in.Intent == "word"
 	refinements := []string{}
 	previousMain := ""
-	if !isWord {
+	if in.Intent != "word" && len(in.Refinements) > 0 {
+		previousMain = in.PreviousMain
 		for _, r := range in.Refinements {
-			refinements = append(refinements, JSTrim(r))
-		}
-		if len(in.Refinements) > 0 {
-			previousMain = in.PreviousMain
+			refinements = append(refinements, jstext.Trim(r))
 		}
 	}
 	b, err := json.Marshal([]any{
 		cacheVersion, configLabel, in.Intent, in.Mode, in.Source, in.Target, in.UILang,
-		JSTrim(in.Text), in.Audience, JSTrim(in.Context), refinements, previousMain,
+		jstext.Trim(in.Text), in.Audience, jstext.Trim(in.Context), refinements, previousMain,
 	}, jsontext.AllowInvalidUTF8(true))
 	if err != nil { // strings always marshal once invalid UTF-8 is allowed
 		panic(err)

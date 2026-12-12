@@ -12,9 +12,9 @@ import (
 	"slices"
 	"strings"
 	"unicode"
-	"unicode/utf16"
 
 	"neotranslate/internal/contract"
+	"neotranslate/internal/jstext"
 )
 
 // TranslateInput is one translation request. Text and PreviousMain are used
@@ -75,7 +75,7 @@ func (in TranslateInput) Validate(l contract.Limits) error {
 	switch {
 	case in.Text == "":
 		return bad("text", "is empty")
-	case utf16Len(in.Text) > l.MaxInputChars:
+	case jstext.Len(in.Text) > l.MaxInputChars:
 		return bad("text", "is too long")
 	case !slices.Contains(sourceLangs, in.Source):
 		return bad("source", "is not a supported language")
@@ -89,36 +89,19 @@ func (in TranslateInput) Validate(l contract.Limits) error {
 		return bad("uiLang", "is not supported")
 	case !slices.Contains(audiences, in.Audience):
 		return bad("audience", "is not supported")
-	case utf16Len(in.Context) > l.MaxContextChars:
+	case jstext.Len(in.Context) > l.MaxContextChars:
 		return bad("context", "is too long")
 	case len(in.Refinements) > l.MaxRefinements:
 		return bad("refinements", "has too many entries")
-	case utf16Len(in.PreviousMain) > l.MaxInputChars:
+	case jstext.Len(in.PreviousMain) > l.MaxInputChars:
 		return bad("previousMain", "is too long")
 	}
 	for _, r := range in.Refinements {
-		if r == "" || utf16Len(r) > l.MaxRefinementChars {
+		if r == "" || jstext.Len(r) > l.MaxRefinementChars {
 			return bad("refinements", "has an empty or too long entry")
 		}
 	}
 	return nil
-}
-
-// utf16Len is JS String.prototype.length.
-func utf16Len(s string) int {
-	n := 0
-	for _, r := range s {
-		n += utf16.RuneLen(r)
-	}
-	return n
-}
-
-// JSTrim is JS String.prototype.trim: Unicode White_Space plus the BOM.
-// unicode.IsSpace differs only by including U+0085, which JS keeps.
-func JSTrim(s string) string {
-	return strings.TrimFunc(s, func(r rune) bool {
-		return r == '\uFEFF' || (r != '\u0085' && unicode.IsSpace(r))
-	})
 }
 
 // blockTag is the block-tag pattern of the original TypeScript prompts,
@@ -153,7 +136,7 @@ func LiveInput(in TranslateInput) string {
 	if in.Audience != "" {
 		b.WriteString("<audience>\n" + LiveText(in.Audience) + "\n</audience>\n\n")
 	}
-	if ctx := JSTrim(in.Context); ctx != "" {
+	if ctx := jstext.Trim(in.Context); ctx != "" {
 		b.WriteString("<context>\n" + LiveText(ctx) + "\n</context>\n\n")
 	}
 	if in.Intent == "sentence" && len(in.Refinements) > 0 {

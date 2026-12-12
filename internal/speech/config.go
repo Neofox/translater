@@ -7,11 +7,10 @@ package speech
 import (
 	"errors"
 	"fmt"
-	"regexp"
 	"strings"
-	"unicode/utf16"
 
-	"neotranslate/internal/prompt"
+	"neotranslate/internal/config"
+	"neotranslate/internal/jstext"
 )
 
 // ErrConfiguration marks an invalid SPEECH_MODEL or SPEECH_VOICE.
@@ -27,8 +26,6 @@ const (
 	MaxChars      = 4000
 	maxVoiceChars = 200
 )
-
-var modelID = regexp.MustCompile(`(?i)^[a-z0-9][a-z0-9._-]*$`)
 
 // OpenAI speech has no language parameter; the voice instructions carry it so
 // short or mixed-script text is still read with native pronunciation. "auto"
@@ -48,17 +45,17 @@ type Config struct {
 // variables take the default; values are trimmed, and a set value that trims
 // to nothing is invalid. Errors name the variable only.
 func LoadConfig(getenv func(string) string) (Config, error) {
-	model := strings.TrimSpace(getenv("SPEECH_MODEL"))
-	if getenv("SPEECH_MODEL") == "" {
-		model = defaultModel
+	model := defaultModel
+	if raw := getenv("SPEECH_MODEL"); raw != "" {
+		model = strings.TrimSpace(raw)
 	}
-	if !modelID.MatchString(model) {
+	if !config.ValidModelID(model) {
 		return Config{}, fmt.Errorf("%w: SPEECH_MODEL must be one exact OpenAI speech model id", ErrConfiguration)
 	}
 	voice := defaultVoice
 	if raw := getenv("SPEECH_VOICE"); raw != "" {
 		voice = strings.TrimSpace(raw)
-		if voice == "" || utf16Len(voice) > maxVoiceChars || strings.ContainsFunc(voice, func(r rune) bool { return r < 32 || r == 127 }) {
+		if voice == "" || jstext.Len(voice) > maxVoiceChars || strings.ContainsFunc(voice, func(r rune) bool { return r < 32 || r == 127 }) {
 			return Config{}, fmt.Errorf("%w: SPEECH_VOICE must be a nonempty voice identifier", ErrConfiguration)
 		}
 	}
@@ -83,22 +80,13 @@ type Input struct {
 // UTF-16 code units, a known language (or "auto") and uiLang en/ko (empty
 // means en). The error never contains the text.
 func ParseInput(text, language, uiLang string) (Input, error) {
-	text = prompt.JSTrim(text)
+	text = jstext.Trim(text)
 	if uiLang == "" {
 		uiLang = "en"
 	}
 	_, known := languageNames[language]
-	if text == "" || utf16Len(text) > MaxChars || !known || (uiLang != "en" && uiLang != "ko") {
+	if text == "" || jstext.Len(text) > MaxChars || !known || (uiLang != "en" && uiLang != "ko") {
 		return Input{}, errInput
 	}
 	return Input{Text: text, Language: language, UILang: uiLang}, nil
-}
-
-// utf16Len is JS String.prototype.length.
-func utf16Len(s string) int {
-	n := 0
-	for _, r := range s {
-		n += utf16.RuneLen(r)
-	}
-	return n
 }

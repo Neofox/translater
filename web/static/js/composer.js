@@ -306,5 +306,5 @@ export function initComposer(app, ta) {
   }
   resize()
 
-  return { flush, clearTimer, schedule, replaceText, setText, clearInput, focus, resize, changed }
+  return { clearTimer, schedule, replaceText, setText, clearInput, focus, resize, changed }
 }

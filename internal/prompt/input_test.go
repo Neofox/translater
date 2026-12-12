@@ -108,21 +108,6 @@ func TestLiveTextNeutralisesForgedTags(t *testing.T) {
 	}
 }
 
-func TestJSTrim(t *testing.T) {
-	cases := map[string]string{
-		"  hi  ":                     "hi",
-		"\ufeff\u3000hi\u2028\u00a0": "hi",
-		"\u0085hi\u0085":             "\u0085hi\u0085", // JS trim keeps NEL
-		"\t\v\f\r\nhi":               "hi",
-		"   ":                        "",
-	}
-	for in, want := range cases {
-		if got := JSTrim(in); got != want {
-			t.Errorf("JSTrim(%q) = %q, want %q", in, got, want)
-		}
-	}
-}
-
 func TestLiveInput(t *testing.T) {
 	in := validInput()
 	in.Text = " hi "
